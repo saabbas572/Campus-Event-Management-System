@@ -6,6 +6,8 @@ import Room from '@/models/Room';
 import RoomBooking from '@/models/RoomBooking';
 import { isValidObjectId } from 'mongoose';
 import moment from 'moment';
+import User from '@/models/User';
+import { sendEmail } from '@/lib/email';
 
 async function handler(req, res) {
     const { method, query } = req;
@@ -101,6 +103,36 @@ async function handler(req, res) {
                 };
 
                 const roomBooking = await RoomBooking.create(bookingData);
+
+                // send notification to admins about new event, so they can approve/reject it
+
+                const adminUsers = await User.find({ role: 'admin' }).select('email name');
+                if (adminUsers.length > 0) {
+                    for (const admin of adminUsers) {
+                        const subject = `New Event Pending Review: ${event.title}`;
+                        const message = `Hello ${admin.name},
+
+A new event titled "${event.title}" has been created by an organizer and is pending your review.
+Please visit the admin panel to review and update the event status.
+
+Best regards,
+Your Events Team`;
+
+                        try {
+                            await sendEmail({
+                                to: admin.email,
+                                subject,
+                                text: message,
+                                html: `<p>${message.replace(/\n/g, '<br>')}</p>`
+                            });
+                            console.log(`Notification sent to admin ${admin.email} for event ${event._id}`);
+                        } catch (emailError) {
+                            console.error(`Failed to send notification email to admin ${admin.email} for event ${event._id}:`, emailError);
+                        }
+                    }
+                } else {
+                    console.warn('No admin users found for notification.');
+                }
 
                 return res.status(201).json({ success: true, data: { event, roomBooking } });
             } catch (error) {

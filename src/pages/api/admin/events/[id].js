@@ -6,6 +6,8 @@ import RoomBooking from '@/models/RoomBooking';
 import moment from 'moment';
 import EventRegistration from '@/models/EventRegistration';
 import Feedback from '@/models/Feedback';
+import User from '@/models/User';
+import { sendEmail } from '@/lib/email';
 
 async function handler(req, res) {
     const {
@@ -108,6 +110,31 @@ async function handler(req, res) {
                     { event: id },
                     { status: status === 'approved' ? 'confirmed' : 'cancelled' },
                 );
+
+                // Fetch organizer details to send email notification.
+                const organizer = await User.findById(updatedEvent.organizer).select('email name');
+                if (organizer && organizer.email) {
+                    const subject = `Your event "${updatedEvent.title}" has been ${status}`;
+                    const message = `Hello ${organizer.name},
+
+Your event "${updatedEvent.title}" has been ${status} by the admin.
+Please log in to your dashboard for further details.
+
+Best regards,
+Your Events Team`;
+
+                    try {
+                        await sendEmail({
+                            to: organizer.email,
+                            subject,
+                            text: message,
+                            html: `<p>${message.replace(/\n/g, '<br>')}</p>`
+                        });
+                        console.log(`Notification sent to organizer ${organizer.email} for event ${updatedEvent._id}`);
+                    } catch (emailError) {
+                        console.error(`Failed to send email to organizer ${organizer.email}:`, emailError);
+                    }
+                }
 
                 return res.status(200).json({ success: true, data: updatedEvent });
             } catch (error) {
