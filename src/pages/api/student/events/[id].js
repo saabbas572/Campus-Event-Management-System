@@ -9,6 +9,7 @@ import User from '../../../../models/User';
 import RoomBooking from '../../../../models/RoomBooking';
 import moment from 'moment';
 import Feedback from '@/models/Feedback';
+import { sendEmail } from '@/lib/email';
 
 async function handler(req, res) {
     const { method, query } = req;
@@ -110,6 +111,39 @@ async function handler(req, res) {
                 student: req.user.userId
             });
 
+            // Send email notification to the student.
+            const subject = `Registration Confirmed for "${event.title}"`;
+            const message = `Hello,
+
+Your registration for the event "${event.title}" has been confirmed.
+Event Details:
+Title: ${event.title}
+Description: ${event.description}
+Start: ${event.startDateTime}
+End: ${event.endDateTime}
+
+Thank you for registering.
+
+Best regards,
+Your Events Team`;
+
+            const user = await User.findById(req.user.userId);
+            if (!user) {
+                return res.status(404).json({ success: false, error: 'User not found' });
+            }
+
+            try {
+                await sendEmail({
+                    to: user.email,
+                    subject,
+                    text: message,
+                    html: `<p>${message.replace(/\n/g, '<br>')}</p>`
+                });
+                console.log(`Registration confirmation email sent to ${user.email} for event ${event._id}`);
+            } catch (emailError) {
+                console.error(`Failed to send registration email to ${user.email} for event ${event._id}:`, emailError);
+            }
+
             return res.status(201).json({ success: true, data: registration });
         } catch (error) {
             return res.status(400).json({ success: false, error: error.message });
@@ -120,10 +154,46 @@ async function handler(req, res) {
         }
 
         try {
+            // Verify the event exists and is approved
+            const event = await Event.findById(eventId);
+            if (!event) {
+                return res.status(404).json({ success: false, error: 'Event not found' });
+            }
+            if (event.status !== 'approved') {
+                return res.status(400).json({ success: false, error: 'Cannot join an event that is not approved' });
+            }
+
             const registration = await EventRegistration.findOneAndDelete({ event: eventId, student: req.user.userId });
             if (!registration) {
                 return res.status(404).json({ success: false, error: 'Registration not found' });
             }
+
+            // Send email notification for cancellation.
+            const subject = `Registration Cancelled for "${event ? event.title : 'the event'}"`;
+            const message = `Hello,
+
+Your registration for the event "${event ? event.title : ''}" has been successfully cancelled.
+If this was a mistake, please register again.
+
+Best regards,
+Your Events Team`;
+
+            const user = await User.findById(req.user.userId);
+            if (!user) {
+                return res.status(404).json({ success: false, error: 'User not found' });
+            }
+            try {
+                await sendEmail({
+                    to: user.email,
+                    subject,
+                    text: message,
+                    html: `<p>${message.replace(/\n/g, '<br>')}</p>`
+                });
+                console.log(`Cancellation email sent to ${user.email} for event ${eventId}`);
+            } catch (emailError) {
+                console.error(`Failed to send cancellation email to ${user.email} for event ${eventId}:`, emailError);
+            }
+
             return res.status(200).json({ success: true, data: {} });
         } catch (error) {
             return res.status(400).json({ success: false, error: error.message });

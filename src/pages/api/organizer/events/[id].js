@@ -6,6 +6,8 @@ import { authenticate, authorizeRole } from '../../../../middleware/auth';
 import moment from 'moment';
 import EventRegistration from '@/models/EventRegistration';
 import Feedback from '@/models/Feedback';
+import User from '@/models/User';
+import { sendEmail } from '@/lib/email';
 
 async function handler(req, res) {
   const { method } = req;
@@ -149,6 +151,41 @@ async function handler(req, res) {
           bookingUpdateData.endDateTime = newRequestedEnd.toDate();
         }
         await RoomBooking.findOneAndUpdate({ event: id }, bookingUpdateData);
+
+        const adminUsers = await User.find({ role: 'admin' }).select('email name');
+        if (adminUsers.length > 0) {
+          for (const admin of adminUsers) {
+            const subject = `Event Update Pending Review: ${event.title}`;
+            const message = `Hello ${admin.name},
+
+An event titled "${event.title}" has been updated by an organizer and is now pending your review.
+Please visit the admin panel to review and update the event status.
+
+Event Details:
+Title: ${event.title}
+Description: ${event.description}
+Start: ${event.startDateTime}
+End: ${event.endDateTime}
+
+Best regards,
+Your Events Team`;
+
+            try {
+              await sendEmail({
+                to: admin.email,
+                subject,
+                text: message,
+                html: `<p>${message.replace(/\n/g, '<br>')}</p>`
+              });
+              console.log(`Notification sent to admin ${admin.email} for event ${event._id}`);
+            } catch (emailError) {
+              console.error(`Failed to send notification email to admin ${admin.email} for event ${event._id}:`, emailError);
+            }
+
+          }
+        } else {
+          console.warn('No admin users found for notification.');
+        }
 
         return res.status(200).json({ success: true, data: event });
       } catch (error) {

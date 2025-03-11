@@ -11,9 +11,21 @@ async function handler(req, res) {
 
   await dbConnect();
 
+  const role = req.query.role;
+
+  if (role && !['student', 'organizer'].includes(role)) {
+    return res.status(400).json({ success: false, error: 'Invalid role' });
+  }
+
+  const roleQuery = { $in: ['student', 'organizer'] }
+
+  if (role) {
+    roleQuery.$in = [role];
+  }
+
   try {
     // Find users whose role is either "student" or "organizer"
-    const users = await User.find({ role: { $in: ['student', 'organizer'] } }).select('-password');
+    const users = await User.find({ role: roleQuery }).select('-password');
     return res.status(200).json({ success: true, data: users });
   } catch (error) {
     return res.status(400).json({ success: false, error: error.message });

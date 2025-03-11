@@ -1,12 +1,11 @@
 // lib/email.js
 import nodemailer from 'nodemailer';
 
-// Create a transporter using Gmail SMTP
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.GMAIL_USER, // Your Gmail address
-    pass: process.env.GMAIL_PASS, // Your Gmail password or app password
+    user: process.env.GMAIL_USER,
+    pass: process.env.GMAIL_PASS
   },
 });
 
