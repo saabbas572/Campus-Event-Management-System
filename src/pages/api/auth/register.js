@@ -2,6 +2,7 @@
 import dbConnect from '../../../lib/dbConnect';
 import User from '../../../models/User';
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
@@ -61,7 +62,22 @@ export default async function handler(req, res) {
         // Remove the password from the response
         newUser.password = undefined;
 
-        return res.status(201).json({ success: true, data: newUser });
+        // Create a JWT token
+        const token = jwt.sign(
+            {
+                userId: newUser._id,
+                role: newUser.role,
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
+
+        return res.status(201).json({
+            success: true, data: {
+                token,
+                user: newUser
+            }
+        });
     } catch (error) {
         return res.status(500).json({ success: false, message: error.message });
     }
