@@ -1,62 +1,151 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-
 import { useEffect, useState } from "react";
 
 export default function Navbar() {
   const [user, setUser] = useState(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const router = useRouter();
 
-   useEffect(() => {
-  
-      const storedUser = localStorage.getItem("user");
-      // console.log("Stored user from localStorage:", storedUser);
-
-      if (storedUser) {
-        try {
-          const parsedData = JSON.parse(storedUser); // Parse the stored string
-          const userData = parsedData.user; // Access the nested `user` object
-          setUser(userData); // Set the nested `user` object
-        } catch (error) {
-          console.error("Error parsing user from localStorage:", error);
-        }
-      } else {
-        console.log("No user found in localStorage");
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      try {
+        const parsedData = JSON.parse(storedUser);
+        const userData = parsedData.user;
+        setUser(userData.user);
+      } catch (error) {
+        console.error("Error parsing user from localStorage:", error);
       }
-    
-  }, []); 
- 
+    }
+  }, []);
+  console.log(user?.role)
+
   const handleLogout = () => {
-   
-      localStorage.removeItem('user');
-    
+    localStorage.removeItem("user");
     setUser(null);
-    router.push('/');  
+    router.push("/");
   };
 
   return (
     <nav className="flex items-center justify-between p-4 bg-gray-200 shadow-md">
-      {/* <div className="w-10 h-10 bg-white rounded-full"></div> */}
-      <div className="">
-        <Link
-          href={"/"}
-          className="text-[#8A2433] font-bold text-2xl mr-[60px]"
-        >
-          CampusEvent
-        </Link>
-        <Link href={"/admin/events"} className="text-[#8A2433]  mr-8">
-          Events
-        </Link>
-        <Link href={"/admin/rooms"} className="text-[#8A2433]  ">
-          Rooms
-        </Link>
-      </div>
+    {/* Mobile Menu Button - Before Logo */}
+    <div className="md:hidden flex items-center">
+      <button
+        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        className="text-[#8A2433] text-lg md:text-xl mr-3"
+      >
+        ☰
+      </button>
+      <Link href="/" className="text-[#8A2433] font-bold text-[16px] md:text-xl lg:text-2xl">
+        CampusEvent
+      </Link>
+    </div>
 
+    {/* Desktop Logo & Navigation */}
+    <div className="hidden md:flex items-center">
+      <Link href="/" className="text-[#8A2433] font-bold text-xl lg:text-2xl mr-6">
+        CampusEvent
+      </Link>
+
+      {/* Desktop Navigation */}
+      <div className="hidden md:flex space-x-6">
+        {user?.role === "admin" && (
+          <>
+            <Link href="/admin/events" className="text-[#8A2433]">
+              Events
+            </Link>
+            <Link href="/admin/rooms" className="text-[#8A2433]">
+              Rooms
+            </Link>
+            <Link href="/admin/users" className="text-[#8A2433]">
+              Users
+            </Link>
+          </>
+        )}
+
+        {user?.role === "organizer" && (
+          <>
+            <Link href="/admin/events" className="text-[#8A2433]">
+              Events
+            </Link>
+            <Link href="/admin/rooms" className="text-[#8A2433]">
+              Rooms
+            </Link>
+          </>
+        )}
+
+        {user?.role === "user" && (
+          <>
+            <Link href="/students/allevents" className="text-[#8A2433]">
+              All Events
+            </Link>
+            <Link href="/students/myevents" className="text-[#8A2433]">
+              My Events
+            </Link>
+          </>
+        )}
+      </div>
+    </div>
+
+    {/* Always Visible Login/Logout Button */}
+    <div className="flex items-center">
       {user ? (
-        <button onClick={handleLogout} className="px-4 py-2 bg-red-500 text-white rounded">Logout</button>
+        <button
+          onClick={handleLogout}
+          className="px-2 lg:px-4 py-1 lg:py-2 text-sm bg-red-500 text-white rounded"
+        >
+          Logout
+        </button>
       ) : (
-        <Link href="/auth/login" className="px-4 py-2 bg-[#8A2433] text-white rounded">Login</Link>
+        <Link href="/auth/login" className="px-2 lg:px-4 py-1 lg:py-2 text-sm bg-[#8A2433] text-white rounded">
+          Login
+        </Link>
       )}
-    </nav>
+    </div>
+
+    {/* Mobile Menu Dropdown */}
+    {isMobileMenuOpen && (
+      <div className="absolute top-16 left-4 w-40 bg-white shadow-lg rounded-lg md:hidden">
+        <ul className="flex flex-col text-center">
+          {user?.role === "admin" && (
+            <>
+              <Link href="/admin/events" className="py-2 border-b">
+                Events
+              </Link>
+              <Link href="/admin/rooms" className="py-2 border-b">
+                Rooms
+              </Link>
+              <Link href="/admin/users" className="py-2 border-b">
+                Users
+              </Link>
+            </>
+          )}
+
+          {user?.role === "organizer" && (
+            <>
+              <Link href="/admin/events" className="py-2 border-b">
+                Events
+              </Link>
+              <Link href="/admin/rooms" className="py-2 border-b">
+                Rooms
+              </Link>
+            </>
+          )}
+
+          {user?.role === "user" && (
+            <>
+              <Link href="/students/allevents" className="py-2 border-b">
+                All Events
+              </Link>
+              <Link href="/students/myevents" className="py-2 border-b">
+                My Events
+              </Link>
+            </>
+          )}
+        </ul>
+      </div>
+    )}
+  </nav>
   );
 }

@@ -43,7 +43,8 @@ function Events() {
   console.log(events)
 
   return (
-    <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100 mx-2 md:mx-6 lg:mx-40">
+    <div className="my-8 overflow-x-auto rounded-box border border-base-content/5 bg-base-100 mx-2 md:mx-6 lg:mx-40">
+       <h1 className="text-xl lg:text-2xl text-center font-bold mb-3">Event Management</h1>
       <table className="table">
         {/* Table Head */}
         <thead>
