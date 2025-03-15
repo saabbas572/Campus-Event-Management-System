@@ -12,7 +12,7 @@ export default function Users() {
   const fetchUsers = async () => {
     const storedUser = localStorage.getItem("user");
     const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-    const token = parsedUser?.user?.token;  // Get the token from localStorage
+    const token = parsedUser?.user?.token; // Get the token from localStorage
 
     if (!token) {
       console.error("No token found");
@@ -42,44 +42,53 @@ export default function Users() {
   };
 
   return (
-      <div className="my-8 overflow-auto rounded-box border border-base-content/5 bg-base-100 mx-2 md:mx-6 lg:mx-40">
-              <h1 className="text-xl lg:text-2xl text-center font-bold mb-3">User Management</h1>
-      <table className="table">
-        {/* Table Head */}
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        {/* Table Body */}
-        <tbody>
-          {loading ? (
+    <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+      {/* Header with Add Room Button */}
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-xl lg:text-2xl font-bold">User Management</h1>
+      </div>
+      <div className="overflow-auto rounded-box border border-base-content/5 bg-base-100">
+        <table className="table">
+          {/* Table Head */}
+          <thead>
             <tr>
-              <td colSpan="4" className="text-center">Loading...</td>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              {/* <th>Action</th> */}
             </tr>
-          ) : users.length > 0 ? (
-            users.map((user) => (
-              <tr key={user.id} className="text-center">
-                <td>{user.name}</td>
-                <td>{user.email}</td>
-                <td>{user.role}</td>
-                <td>
+          </thead>
+          {/* Table Body */}
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan="4" className="text-center">
+                  Loading...
+                </td>
+              </tr>
+            ) : users.length > 0 ? (
+              users.map((user) => (
+                <tr key={user.id} className="text-center">
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>{user.role}</td>
+                  {/* <td>
                   <button className="px-4 py-1 rounded bg-red-500 text-white">
                     Block
                   </button>
+                </td> */}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="4" className="text-center">
+                  No users available
                 </td>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="4" className="text-center">No users available</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,14 @@
-
 import { useEffect, useState } from "react";
+import { useRouter } from "next/router"; // Import Next.js router
 
 function Events() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedEvent, setSelectedEvent] = useState(null); // State for selected event
+  const [isModalOpen, setIsModalOpen] = useState(false); // State to control modal visibility
+  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false); // State to control confirmation modal
+  const [eventToDelete, setEventToDelete] = useState(null); // Event to delete
+  const router = useRouter(); // Initialize router
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -11,26 +16,29 @@ function Events() {
       try {
         const storedUser = localStorage.getItem("user");
         const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-        const token = parsedUser?.user?.token; // Extract token safely
+        const token = parsedUser?.user?.token;
 
         if (!token) {
           throw new Error("No token found");
         }
 
-        const response = await fetch("http://localhost:3000/api/organizer/events", {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`, // Attach token
-          },
-        });
+        const response = await fetch(
+          "http://localhost:3000/api/organizer/events",
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Failed to fetch events");
         }
 
         const result = await response.json();
-        setEvents(result.data || []); // Extracts events from "data"
+        setEvents(result.data || []);
       } catch (error) {
         console.error("Error fetching events:", error);
       } finally {
@@ -40,68 +48,206 @@ function Events() {
 
     fetchEvents();
   }, []);
+
   console.log(events)
 
+  const handleEdit = (eventId) => {
+    router.push(`/organizer/events/edit?id=${eventId}`)
+  };
+
+  const handleView = (event) => {
+    setSelectedEvent(event); // Set selected event for modal
+    setIsModalOpen(true); // Open modal
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false); // Close modal
+    setSelectedEvent(null); // Clear selected event
+  };
+
+  const handleDelete = async () => {
+    try {
+      const storedUser = localStorage.getItem("user");
+      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+      const token = parsedUser?.user?.token;
+
+      if (!token) {
+        throw new Error("No token found");
+      }
+
+      const response = await fetch(`http://localhost:3000/api/organizer/events/${eventToDelete}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete event");
+      }
+
+      // Remove event from the state
+      setEvents((prevEvents) => prevEvents.filter((event) => event._id !== eventToDelete));
+      setIsConfirmModalOpen(false); // Close the confirmation modal
+      console.log("Event deleted successfully!");
+    } catch (error) {
+      console.error("Error deleting event:", error);
+    }
+  };
+
+  const openConfirmModal = (eventId) => {
+    setEventToDelete(eventId); // Store eventId to be deleted
+    setIsConfirmModalOpen(true); // Open confirmation modal
+  };
+
+  const closeConfirmModal = () => {
+    setIsConfirmModalOpen(false); // Close confirmation modal
+    setEventToDelete(null); // Clear the event to delete
+  };
+
   return (
-    <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100 mx-2 md:mx-6 lg:mx-40">
-      <table className="table">
-        {/* Table Head */}
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Description</th>
-            <th>Start Date & Time</th>
-            <th>End Date & Time</th>
-            <th>Category</th>
-            <th>Max Attendees</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
+    <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+      {/* Header with "Add Event" Button */}
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-2xl font-bold">Event Management</h1>
+        <button
+          onClick={() => router.push("/organizer/events/add")} // Navigate to add event page
+          className="px-2 py-1.5 text-sm bg-[#8A2433] text-white rounded hover:bg-[#532d33]"
+        >
+          + Add Event
+        </button>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
+        <table className="table w-full">
+          {/* Table Head */}
+          <thead>
             <tr>
-              <td colSpan="7" className="text-center">Loading...</td>
+              <th>Title</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Max Attendees</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
-          ) : events.length > 0 ? (
-            events.map((event) => (
-              <tr key={event._id}>
-                <td>{event.title}</td>
-                <td>{event.description}</td>
-                <td>{new Date(event.startDateTime).toLocaleString()}</td>
-                <td>{new Date(event.endDateTime).toLocaleString()}</td>
-                <td>{event.category}</td>
-                <td>{event.maxAttendees}</td>
-                <td><p className="bg-green-600 p-1.5 rounded-md text-white">{event.status}</p></td>
-                <td>
-                  {/* If status is NOT approved, show Approve + Delete buttons */}
-                  {event.status !== "approved" && (
-                    <>
-                    <button
-                      onClick={() => handleApprove(event._id)}
-                      className="mr-2 px-2 py-1 bg-green-500 text-white rounded hover:bg-green-700"
-                    >
-                      ✅
-                    </button>
-                 
-              
-                  <button
-                    onClick={() => handleDelete(event._id)}
-                    className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-700"
-                  >
-                    ❌
-                  </button></>
-                   )}
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan="6" className="text-center">
+                  Loading...
                 </td>
               </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="7" className="text-center">No events available</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+            ) : events.length > 0 ? (
+              events.map((event) => (
+                <tr key={event._id}>
+                  <td>{event.title}</td>
+                  <td>{event.description}</td>
+                  <td>{event.category}</td>
+                  <td>{event.maxAttendees}</td>
+                  <td>
+                    <p className="bg-green-600 p-1.5 rounded-md text-white">
+                      {event.status.charAt(0).toUpperCase() +
+                        event.status.slice(1)}
+                    </p>
+                  </td>
+                  <td className="space-x-2">
+                    {/* View Button */}
+                    <button
+                      onClick={() => handleView(event)}
+                      className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-700"
+                    >
+                      👁️
+                    </button>
+
+                    {/* Edit Button */}
+                    <button
+                      onClick={() => handleEdit(event._id)}
+                      className="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-700"
+                    >
+                      ✏️
+                    </button>
+
+                     {/* Delete Button */}
+                     <button
+                      onClick={() => openConfirmModal(event._id)}
+                      className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-700"
+                    >
+                      ❌
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6" className="text-center">
+                  No events available
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Modal to view event details */}
+      {isModalOpen && selectedEvent && (
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 shadow-2xl">
+          <div className="bg-slate-100 bg-opacity-40  p-6 rounded-lg w-11/12 md:w-1/3">
+            <h2 className="text-2xl font-bold mb-4">{selectedEvent.title}</h2>
+            <div className="mb-2">
+              <strong>Category:</strong> {selectedEvent.category}
+            </div>
+            <div className="mb-2">
+              <strong>Description:</strong> {selectedEvent.description}
+            </div>
+            <div className="mb-2">
+              <strong>Start Date/Time:</strong> {new Date(selectedEvent.startDateTime).toLocaleString()}
+            </div>
+            <div className="mb-2">
+              <strong>End Date/Time:</strong> {new Date(selectedEvent.endDateTime).toLocaleString()}
+            </div>
+            <div className="mb-2">
+              <strong>Max Attendees:</strong> {selectedEvent.maxAttendees}
+            </div>
+            <div className="mb-2">
+              <strong>Status:</strong> {selectedEvent.status.charAt(0).toUpperCase() + selectedEvent.status.slice(1)}
+            </div>
+
+            <button
+              onClick={closeModal}
+              className="px-4 py-2 bg-gray-500 text-white rounded mt-4 hover:bg-gray-700"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation Modal */}
+      {isConfirmModalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
+          <div className="bg-white p-6 rounded-lg w-11/12 md:w-1/3">
+            <h2 className="text-xl font-bold mb-4">Confirm Deletion</h2>
+            <p>Are you sure you want to delete this event?</p>
+            <div className="mt-4 space-x-4">
+              <button
+                onClick={handleDelete}
+                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+              >
+                Yes, Delete
+              </button>
+              <button
+                onClick={closeConfirmModal}
+                className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

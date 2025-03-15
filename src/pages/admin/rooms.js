@@ -1,5 +1,3 @@
-"use client";
-
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
@@ -68,20 +66,25 @@ function RoomsPage() {
         throw new Error("No token found");
       }
 
-      const response = await fetch(`http://localhost:3000/api/admin/rooms/${roomIdToDelete}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await fetch(
+        `http://localhost:3000/api/admin/rooms/${roomIdToDelete}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Failed to delete room");
       }
 
       // Remove room from UI after deletion
-      setRooms((prevRooms) => prevRooms.filter((room) => room._id !== roomIdToDelete));
+      setRooms((prevRooms) =>
+        prevRooms.filter((room) => room._id !== roomIdToDelete)
+      );
       setIsModalOpen(false); // Close the modal after deletion
       setRoomIdToDelete(null); // Reset the room ID
     } catch (error) {
@@ -96,15 +99,15 @@ function RoomsPage() {
   };
 
   return (
-    <div className="mx-2 md:mx-6 lg:mx-40">
+    <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
       {/* Header with Add Room Button */}
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">Rooms</h2>
         <button
           onClick={() => router.push("/admin/rooms/add")}
-          className="px-2 py-1.5 text-sm bg-green-600 text-white rounded hover:bg-green-700"
+          className="px-2 py-1.5 text-sm bg-[#8A2433] text-white rounded hover:bg-[#532d33]"
         >
-          ➕ Add Room
+          + Add Room
         </button>
       </div>
 
@@ -123,7 +126,9 @@ function RoomsPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="4" className="text-center">Loading...</td>
+                <td colSpan="4" className="text-center">
+                  Loading...
+                </td>
               </tr>
             ) : rooms.length > 0 ? (
               rooms.map((room) => (
@@ -135,7 +140,7 @@ function RoomsPage() {
                     {/* Edit Button */}
                     <button
                       onClick={() => handleEdit(room._id)}
-                      className="mr-2 px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-700"
+                      className="mr-2 px-2 py-1 bg-blue-400 text-white rounded hover:bg-blue-600"
                     >
                       📝
                     </button>
@@ -151,19 +156,22 @@ function RoomsPage() {
               ))
             ) : (
               <tr>
-                <td colSpan="4" className="text-center">No rooms available</td>
+                <td colSpan="4" className="text-center">
+                  No rooms available
+                </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
 
-
       {/* Confirmation Modal */}
       {isModalOpen && (
         <div className="fixed mt-8 inset-0 flex justify-center items-center z-50 ">
           <div className="bg-white p-6 rounded-lg shadow-lg w-1/4 backdrop-blur-md bg-opacity-30 border border-white">
-            <h3 className="text-md font-semibold mb-4">Are you sure you want to delete this room?</h3>
+            <h3 className="text-md font-semibold mb-4">
+              Are you sure you want to delete this room?
+            </h3>
             <div className="flex justify-between">
               <button
                 onClick={cancelDelete}

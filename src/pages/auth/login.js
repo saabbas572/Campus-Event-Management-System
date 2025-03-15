@@ -23,15 +23,37 @@ export default function Login() {
       });
 
       const data = await response.json();
-      console.log("Response Data:", data);
 
       if (response.ok) {
         toast.success("Login successful!");
-        localStorage.setItem("user",JSON.stringify({
-          user: data.data,
-        }));
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            user: data.data,
+          })
+        );
+
+        // Determine redirection based on user role
+        const role = data?.data?.user?.role;
+        let redirectPath = "/";
+
+        switch (role) {
+          case "admin":
+            redirectPath = "/admin/events";
+            break;
+          case "organizer":
+            redirectPath = "/organizer/events";
+            break;
+          case "student":
+            redirectPath = "/student/events";
+            break;
+          default:
+            toast.error("Invalid role. Please contact support.");
+            return;
+        }
+
         setTimeout(() => {
-          window.location.href = "/admin/events";
+          window.location.href = redirectPath;
         }, 1000);
       } else {
         toast.error(data.message || "Login failed!");
