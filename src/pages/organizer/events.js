@@ -49,10 +49,10 @@ function Events() {
     fetchEvents();
   }, []);
 
-  console.log(events)
+  console.log(events);
 
   const handleEdit = (eventId) => {
-    router.push(`/organizer/events/edit?id=${eventId}`)
+    router.push(`/organizer/events/edit?id=${eventId}`);
   };
 
   const handleView = (event) => {
@@ -75,20 +75,25 @@ function Events() {
         throw new Error("No token found");
       }
 
-      const response = await fetch(`http://localhost:3000/api/organizer/events/${eventToDelete}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await fetch(
+        `http://localhost:3000/api/organizer/events/${eventToDelete}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Failed to delete event");
       }
 
       // Remove event from the state
-      setEvents((prevEvents) => prevEvents.filter((event) => event._id !== eventToDelete));
+      setEvents((prevEvents) =>
+        prevEvents.filter((event) => event._id !== eventToDelete)
+      );
       setIsConfirmModalOpen(false); // Close the confirmation modal
       console.log("Event deleted successfully!");
     } catch (error) {
@@ -157,7 +162,7 @@ function Events() {
                     {/* View Button */}
                     <button
                       onClick={() => handleView(event)}
-                      className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-700"
+                      className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-700 mb-1"
                     >
                       👁️
                     </button>
@@ -165,13 +170,13 @@ function Events() {
                     {/* Edit Button */}
                     <button
                       onClick={() => handleEdit(event._id)}
-                      className="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-700"
+                      className="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-700 mb-1"
                     >
                       ✏️
                     </button>
 
-                     {/* Delete Button */}
-                     <button
+                    {/* Delete Button */}
+                    <button
                       onClick={() => openConfirmModal(event._id)}
                       className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-700"
                     >
@@ -193,8 +198,8 @@ function Events() {
 
       {/* Modal to view event details */}
       {isModalOpen && selectedEvent && (
-        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 shadow-2xl">
-          <div className="bg-slate-100 bg-opacity-40  p-6 rounded-lg w-11/12 md:w-1/3">
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 ">
+          <div className="bg-slate-100 p-6 rounded-lg w-11/12 md:w-1/3 shadow-2xl">
             <h2 className="text-2xl font-bold mb-4">{selectedEvent.title}</h2>
             <div className="mb-2">
               <strong>Category:</strong> {selectedEvent.category}
@@ -203,16 +208,20 @@ function Events() {
               <strong>Description:</strong> {selectedEvent.description}
             </div>
             <div className="mb-2">
-              <strong>Start Date/Time:</strong> {new Date(selectedEvent.startDateTime).toLocaleString()}
+              <strong>Start Date/Time:</strong>{" "}
+              {new Date(selectedEvent.startDateTime).toLocaleString()}
             </div>
             <div className="mb-2">
-              <strong>End Date/Time:</strong> {new Date(selectedEvent.endDateTime).toLocaleString()}
+              <strong>End Date/Time:</strong>{" "}
+              {new Date(selectedEvent.endDateTime).toLocaleString()}
             </div>
             <div className="mb-2">
               <strong>Max Attendees:</strong> {selectedEvent.maxAttendees}
             </div>
             <div className="mb-2">
-              <strong>Status:</strong> {selectedEvent.status.charAt(0).toUpperCase() + selectedEvent.status.slice(1)}
+              <strong>Status:</strong>{" "}
+              {selectedEvent.status.charAt(0).toUpperCase() +
+                selectedEvent.status.slice(1)}
             </div>
 
             <button
@@ -227,20 +236,20 @@ function Events() {
 
       {/* Confirmation Modal */}
       {isConfirmModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
-          <div className="bg-white p-6 rounded-lg w-11/12 md:w-1/3">
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 ">
+          <div className="bg-white p-6 rounded-lg w-11/12 md:w-1/3 shadow-xl">
             <h2 className="text-xl font-bold mb-4">Confirm Deletion</h2>
             <p>Are you sure you want to delete this event?</p>
             <div className="mt-4 space-x-4">
               <button
                 onClick={handleDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                className="px-2 py-1.5 text-sm bg-red-600 text-white rounded hover:bg-red-700"
               >
                 Yes, Delete
               </button>
               <button
                 onClick={closeConfirmModal}
-                className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-700"
+                className="px-2 py-1.5 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"
               >
                 Cancel
               </button>
