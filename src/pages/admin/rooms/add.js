@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ToastContainer, toast } from "react-toastify";
@@ -58,8 +57,10 @@ function AddRoom() {
 
   return (
     <div className="mx-auto max-w-lg mt-10 p-6 bg-gray-100 shadow-md rounded-lg">
-         <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
-      <h2 className="text-2xl text-center font-bold mb-4">Add Room</h2>
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl text-center font-bold mb-4">Add Room</h2>
+      </div>
       <form onSubmit={handleSubmit}>
         {/* Room Name */}
         <div className="mb-3">

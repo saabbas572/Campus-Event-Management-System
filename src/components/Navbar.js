@@ -81,7 +81,7 @@ export default function Navbar() {
             </>
           )}
 
-          {user?.role === "user" && (
+          {user?.role === "student" && (
             <>
               <Link href="/students/allevents" className="text-[#8A2433]">
                 All Events
@@ -135,16 +135,17 @@ export default function Navbar() {
 
             {user?.role === "organizer" && (
               <>
-                <Link href="/admin/events" className="py-2 border-b">
+                <Link href="/organizer/events" className="py-2">
                   Events
                 </Link>
-                <Link href="/admin/rooms" className="py-2 border-b">
+                <hr className="opacity-30"></hr>
+                <Link href="/organizer/rooms" className="py-2">
                   Rooms
                 </Link>
               </>
             )}
 
-            {user?.role === "user" && (
+            {user?.role === "student" && (
               <>
                 <Link href="/students/allevents" className="py-2 border-b">
                   All Events

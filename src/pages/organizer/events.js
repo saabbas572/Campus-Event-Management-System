@@ -8,7 +8,7 @@ function Events() {
   const [isModalOpen, setIsModalOpen] = useState(false); // State to control modal visibility
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false); // State to control confirmation modal
   const [eventToDelete, setEventToDelete] = useState(null); // Event to delete
-  const router = useRouter(); // Initialize router
+  const router = useRouter();
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -59,6 +59,8 @@ function Events() {
     setSelectedEvent(event); // Set selected event for modal
     setIsModalOpen(true); // Open modal
   };
+
+  console.log(selectedEvent);
 
   const closeModal = () => {
     setIsModalOpen(false); // Close modal
@@ -115,7 +117,7 @@ function Events() {
     <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
       {/* Header with "Add Event" Button */}
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">Event Management</h1>
+        <h1 className="text-xl font-bold">Event Management</h1>
         <button
           onClick={() => router.push("/organizer/events/add")} // Navigate to add event page
           className="px-2 py-1.5 text-sm bg-[#8A2433] text-white rounded hover:bg-[#532d33]"
@@ -153,7 +155,15 @@ function Events() {
                   <td>{event.category}</td>
                   <td>{event.maxAttendees}</td>
                   <td>
-                    <p className="bg-green-600 p-1.5 rounded-md text-white">
+                    <p
+                      className={`p-1.5 rounded-md text-white ${
+                        event.status === "approved"
+                          ? "bg-green-600"
+                          : event.status === "rejected"
+                          ? "bg-red-700"
+                          : "bg-gray-600"
+                      }`}
+                    >
                       {event.status.charAt(0).toUpperCase() +
                         event.status.slice(1)}
                     </p>

@@ -9,6 +9,7 @@ function EditEvent() {
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true); // State to track data loading
   const tokenRef = useRef(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const [eventData, setEventData] = useState({
     title: "",
@@ -106,10 +107,12 @@ function EditEvent() {
   const handleUpdate = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMessage(""); // Clear previous error message
 
     try {
       if (!tokenRef.current) {
-        throw new Error("No token found");
+        // throw new Error("No token found");
+        return
       }
 
       // Prepare updated fields (only fields that changed)
@@ -144,14 +147,16 @@ function EditEvent() {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update event");
+        const errorData = await response.json(); // Get error details from response
+        setErrorMessage(errorData.error || "Failed to update event");
+        // throw new Error(errorData.message || "Failed to update event");
       }
 
       toast.success("Event updated successfully!");
       router.push("/organizer/events"); // Redirect after update
     } catch (error) {
       console.error("Error updating event:", error);
-      toast.error("Failed to update event.");
+      toast.error(error.message || "Failed to update event.");
     } finally {
       setLoading(false);
     }
@@ -164,7 +169,9 @@ function EditEvent() {
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 bg-gray-100 shadow-md rounded-lg">
       <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
-      <h2 className="text-2xl font-bold text-center mb-3">Edit Event</h2>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-bold text-center mb-3">Edit Event</h2>
+      </div>
       <form onSubmit={handleUpdate}>
         {/* Title */}
         <div className="mb-4">
@@ -181,7 +188,7 @@ function EditEvent() {
         </div>
 
         {/* Description */}
-        <div className="mb-4">
+        <div className="mb-2">
           <label className="block text-gray-700 mb-1">Description</label>
           <textarea
             value={eventData.description}
@@ -259,6 +266,13 @@ function EditEvent() {
             required
           />
         </div>
+
+        {/* Display error message if it exists */}
+        {errorMessage && (
+          <div className="bg-red-200 text-red-700 p-2 rounded-md mb-4">
+            <strong>Error:</strong> {errorMessage}
+          </div>
+        )}
 
         {/* Submit Button */}
         <button

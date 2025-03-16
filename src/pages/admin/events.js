@@ -122,7 +122,7 @@ function Events() {
     <div className="mx-auto my-6 lg:my-10 min-w-10/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
       {/* Header with "Add Event" Button */}
       <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold">Event Management</h1>
+        <h1 className="text-xl font-bold">Event Management</h1>
       </div>
       <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">
         <table className="table">

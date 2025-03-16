@@ -25,3 +25,16 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+
+/* Highlight the date cell that contains an event */
+.fc-daygrid-day .highlight-event-day {
+  background-color: #ff9f89 !important; /* Background color for event date box */
+  color: white; /* Text color */
+  border-radius: 50%; /* Optional: to make it a circular highlight */
+}
+
+/* You can also add hover effects */
+.fc-daygrid-day:hover .highlight-event-day {
+  background-color: #ff6f61; /* Darker color on hover */
+}
