@@ -51,7 +51,7 @@ function Events() {
 
       try {
         const response = await fetch(
-          ${process.env.API_URL}/api/student/events?start=${start}&end=${end}`,
+          ${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${start}&end=${end}`,
           {
             method: "GET",
             headers: {
@@ -109,7 +109,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        ${process.env.API_URL}/api/student/events/${selectedEvent._id}`,
+        ${process.env.NEXT_PUBLIC_API_URL}/api/student/events/${selectedEvent._id}`,
         {
           method: "PUT",
           headers: {
@@ -143,7 +143,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        ${process.env.API_URL}/api/student/events/${eventId}`,
+        ${process.env.NEXT_PUBLIC_API_URL}/api/student/events/${eventId}`,
         {
           method: "GET",
           headers: {
