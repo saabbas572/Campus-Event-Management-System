@@ -40,7 +40,7 @@ function EditEvent() {
         }
 
         const response = await fetch(
-          `http://localhost:3000/api/organizer/events/${id}`,
+          ${process.env.API_URL}/api/organizer/events/${id}`,
           {
             method: "GET",
             headers: {
@@ -142,7 +142,7 @@ function EditEvent() {
 
       // Send the updated fields in the PUT request
       const response = await fetch(
-        `http://localhost:3000/api/organizer/events/${id}`,
+        ${process.env.API_URL}/api/organizer/events/${id}`,
         {
           method: "PUT",
           headers: {

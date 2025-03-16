@@ -24,11 +24,11 @@ export default function StudentEvents() {
 
     setLoading(true);
     setError(""); // Reset error
-console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${endDate}&events=my`)
+console.log(${process.env.API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`)
     try {
       const token = user.token;
       const response = await fetch(
-        `http://localhost:3000/api/student/events?start=${startDate}&end=${endDate}&events=my`,
+        ${process.env.API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`,
         {
           method: "GET",
           headers: {

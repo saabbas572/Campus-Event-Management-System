@@ -48,7 +48,7 @@ function AddEvent() {
         const formattedStartDateTime = formatDateTime(startDateTime);
         const formattedEndDateTime = formatDateTime(endDateTime);
 
-        const url = `http://localhost:3000/api/organizer/rooms/available?start=${formattedStartDateTime}&end=${formattedEndDateTime}`;
+        const url = ${process.env.API_URL}/api/organizer/rooms/available?start=${formattedStartDateTime}&end=${formattedEndDateTime}`;
         console.log("Fetching rooms with URL:", url);
 
         const response = await fetch(url, {
@@ -126,7 +126,7 @@ function AddEvent() {
       };
 
       const response = await fetch(
-        "http://localhost:3000/api/organizer/events",
+        process.env.API_URL+"/api/organizer/events",
         {
           method: "POST",
           headers: {

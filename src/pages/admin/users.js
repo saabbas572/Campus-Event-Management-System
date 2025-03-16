@@ -20,7 +20,7 @@ export default function Users() {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/api/admin/users", {
+      const response = await fetch(process.env.API_URL+"/api/admin/users", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

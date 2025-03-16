@@ -17,7 +17,7 @@ function Events() {
   //         throw new Error("No token found");
   //       }
 
-  //       const response = await fetch("http://localhost:3000/api/admin/events", {
+  //       const response = await fetch(process.env.API_URL+"/api/admin/events", {
   //         method: "GET",
   //         headers: {
   //           "Content-Type": "application/json",
@@ -64,7 +64,7 @@ function Events() {
 
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3000/api/admin/events", {
+      const response = await fetch(process.env.API_URL+"/api/admin/events", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -93,7 +93,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/events/${eventId}`,
+        ${process.env.API_URL}/api/admin/events/${eventId}`,
         {
           method: "PUT",
           headers: {

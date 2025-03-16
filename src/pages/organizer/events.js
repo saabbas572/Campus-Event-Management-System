@@ -26,7 +26,7 @@ function Events() {
         }
 
         const response = await fetch(
-          "http://localhost:3000/api/organizer/events",
+          process.env.API_URL+"/api/organizer/events",
           {
             method: "GET",
             headers: {
@@ -86,7 +86,7 @@ function Events() {
       }
 
       const response = await fetch(
-        `http://localhost:3000/api/organizer/events/${eventToDelete}`,
+        ${process.env.API_URL}/api/organizer/events/${eventToDelete}`,
         {
           method: "DELETE",
           headers: {

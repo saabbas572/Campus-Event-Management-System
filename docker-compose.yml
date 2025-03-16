@@ -4,6 +4,7 @@ services:
     container_name: web
     environment:
       - MONGODB_URI=mongodb://mongo:27017
+      - API_URL=http://94.26.236.221
     restart: always
     ports:
       - "80:3000"

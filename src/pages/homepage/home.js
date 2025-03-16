@@ -8,7 +8,7 @@ function Homepage() {
 
   useEffect(() => {
     // Fetch events from API (Replace with actual API endpoint)
-    fetch("http://localhost:3000/api/student/events")
+    fetch(process.env.API_URL+"/api/student/events")
       .then((res) => res.json())
       .then((data) => setEvents(data))
       .catch((error) => console.error("Error fetching events:", error));
