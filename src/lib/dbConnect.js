@@ -1,5 +1,12 @@
 // lib/dbConnect.js
 import mongoose from 'mongoose';
+// import all models
+import Event from '../models/Event';
+import User from '../models/User';
+import Room from '../models/Room';
+import RoomBooking from '../models/RoomBooking';
+import EventRegistration from '../models/EventRegistration';
+import Feedback from '../models/Feedback';
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
