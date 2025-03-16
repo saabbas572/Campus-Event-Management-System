@@ -200,6 +200,35 @@ Your Events Team`;
         }
         // Also delete the associated room booking.
         await RoomBooking.deleteOne({ event: id });
+
+        const registrations = await EventRegistration.find({ event: id });
+
+        for (const registration of registrations) {
+          const user = await User.findById(registration.student);
+          if (user) {
+            const subject = `Event Registration Cancellation: ${event.title}`;
+            const message = `Hello ${user.name},
+
+Your registration for the event titled "${event.title}" has been cancelled.
+
+Best regards,
+Your Events Team`;
+
+            try {
+              await sendEmail({
+                to: user.email,
+                subject,
+                text: message,
+                html: `<p>${message.replace(/\n/g, '<br>')}</p>`
+              });
+              console.log(`Notification sent to user ${user.email} for event ${event._id}`);
+            } catch (emailError) {
+              console.error(`Failed to send notification email to user ${user.email} for event ${event._id}:`, emailError);
+            }
+          }
+        }
+
+        await EventRegistration.deleteMany({ event: id });
         return res.status(200).json({ success: true, data: {} });
       } catch (error) {
         return res.status(400).json({ success: false, error: error.message });
