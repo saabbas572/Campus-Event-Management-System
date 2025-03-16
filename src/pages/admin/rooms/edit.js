@@ -28,7 +28,7 @@ function EditRoom() {
           throw new Error("No token found");
         }
 
-        const response = await fetch(${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -73,7 +73,7 @@ function EditRoom() {
         throw new Error("No token found");
       }
 
-      const response = await fetch(${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

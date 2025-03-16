@@ -67,7 +67,7 @@ function RoomsPage() {
       }
 
       const response = await fetch(
-        ${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomIdToDelete}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomIdToDelete}`,
         {
           method: "DELETE",
           headers: {

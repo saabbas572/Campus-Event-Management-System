@@ -48,7 +48,7 @@ function AddEvent() {
         const formattedStartDateTime = formatDateTime(startDateTime);
         const formattedEndDateTime = formatDateTime(endDateTime);
 
-        const url = ${process.env.NEXT_PUBLIC_API_URL}/api/organizer/rooms/available?start=${formattedStartDateTime}&end=${formattedEndDateTime}`;
+        const url = `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/rooms/available?start=${formattedStartDateTime}&end=${formattedEndDateTime}`;
         console.log("Fetching rooms with URL:", url);
 
         const response = await fetch(url, {

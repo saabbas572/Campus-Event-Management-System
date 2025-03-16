@@ -93,7 +93,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        ${process.env.NEXT_PUBLIC_API_URL}/api/admin/events/${eventId}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/events/${eventId}`,
         {
           method: "PUT",
           headers: {

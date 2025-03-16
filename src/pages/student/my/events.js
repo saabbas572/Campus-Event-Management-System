@@ -24,11 +24,11 @@ export default function StudentEvents() {
 
     setLoading(true);
     setError(""); // Reset error
-console.log(${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`)
+console.log(`${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`)
     try {
       const token = user.token;
       const response = await fetch(
-        ${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`,
         {
           method: "GET",
           headers: {

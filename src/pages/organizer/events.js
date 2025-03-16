@@ -86,7 +86,7 @@ function Events() {
       }
 
       const response = await fetch(
-        ${process.env.NEXT_PUBLIC_API_URL}/api/organizer/events/${eventToDelete}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/events/${eventToDelete}`,
         {
           method: "DELETE",
           headers: {
