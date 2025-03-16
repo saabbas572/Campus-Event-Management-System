@@ -9,17 +9,20 @@ function Events() {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false); // State to control confirmation modal
   const [eventToDelete, setEventToDelete] = useState(null); // Event to delete
   const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
     const fetchEvents = async () => {
       setLoading(true);
+      setErrorMessage(null);
       try {
         const storedUser = localStorage.getItem("user");
         const parsedUser = storedUser ? JSON.parse(storedUser) : null;
         const token = parsedUser?.user?.token;
 
         if (!token) {
-          throw new Error("No token found");
+          setErrorMessage("No token found. Please login first.");
+          return;
         }
 
         const response = await fetch(
@@ -34,12 +37,15 @@ function Events() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch events");
+          const errorResult = await response.json();
+          setErrorMessage(errorResult?.message || "Failed to fetch events.");
+          return;
         }
 
         const result = await response.json();
         setEvents(result.data || []);
       } catch (error) {
+        setErrorMessage("An error occurred while fetching events.");
         console.error("Error fetching events:", error);
       } finally {
         setLoading(false);
@@ -68,13 +74,15 @@ function Events() {
   };
 
   const handleDelete = async () => {
+    setErrorMessage(null);
     try {
       const storedUser = localStorage.getItem("user");
       const parsedUser = storedUser ? JSON.parse(storedUser) : null;
       const token = parsedUser?.user?.token;
 
       if (!token) {
-        throw new Error("No token found");
+        setErrorMessage("No token found. Please login first.");
+        return;
       }
 
       const response = await fetch(
@@ -89,7 +97,9 @@ function Events() {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete event");
+        const errorResult = await response.json();
+        setErrorMessage(errorResult?.message || "Failed to delete event.");
+        return;
       }
 
       // Remove event from the state
@@ -125,6 +135,13 @@ function Events() {
           + Add Event
         </button>
       </div>
+
+        {/* Error Message */}
+        {errorMessage && (
+        <div className="text-red-600 text-center mb-4">
+          <p>{errorMessage}</p>
+        </div>
+      )}
 
       {/* Table */}
       <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">

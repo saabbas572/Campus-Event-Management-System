@@ -1,29 +1,32 @@
+import { AuthContext } from "@/pages/context/AuthContext";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 export default function Navbar() {
-  const [user, setUser] = useState(null);
+  // const [user, setUser] = useState(null);
+  const { user, logout } = useContext(AuthContext);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try {
-        const parsedData = JSON.parse(storedUser);
-        const userData = parsedData?.user;
-        setUser(userData?.user);
-      } catch (error) {
-        console.error("Error parsing user from localStorage:", error);
-      }
-    }
-  }, []);
-  console.log(user?.role);
+  // useEffect(() => {
+  //   const storedUser = localStorage.getItem("user");
+  //   if (storedUser) {
+  //     try {
+  //       const parsedData = JSON.parse(storedUser);
+  //       const userData = parsedData?.user;
+  //       setUser(userData?.user);
+  //     } catch (error) {
+  //       console.error("Error parsing user from localStorage:", error);
+  //     }
+  //   }
+  // }, [user]);
+  console.log(user);
 
   const handleLogout = () => {
     localStorage.removeItem("user");
-    setUser(null);
+    // setUser(null);
+    logout();
     router.push("/");
   };
 
@@ -56,7 +59,7 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <div className="hidden md:flex space-x-6">
-          {user?.role === "admin" && (
+          {user?.user?.role === "admin" && (
             <>
               <Link href="/admin/events" className="text-[#8A2433]">
                 Events
@@ -70,7 +73,7 @@ export default function Navbar() {
             </>
           )}
 
-          {user?.role === "organizer" && (
+          {user?.user?.role === "organizer" && (
             <>
               <Link href="/organizer/events" className="text-[#8A2433]">
                 Events
@@ -81,12 +84,12 @@ export default function Navbar() {
             </>
           )}
 
-          {user?.role === "student" && (
+          {user?.user?.role === "student" && (
             <>
-              <Link href="/students/allevents" className="text-[#8A2433]">
+              <Link href="/student/events" className="text-[#8A2433]">
                 All Events
               </Link>
-              <Link href="/students/myevents" className="text-[#8A2433]">
+              <Link href="/student/my/events" className="text-[#8A2433]">
                 My Events
               </Link>
             </>
@@ -116,8 +119,8 @@ export default function Navbar() {
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
         <div className="absolute top-16 left-4 w-40 bg-white shadow-lg rounded-lg md:hidden z-10">
-          <ul className="flex flex-col text-center">
-            {user?.role === "admin" && (
+          <ul className="flex flex-col text-center py-2">
+            {user?.user?.role === "admin" && (
               <>
                 <Link href="/admin/events" className="py-2 ">
                   Events
@@ -133,7 +136,7 @@ export default function Navbar() {
               </>
             )}
 
-            {user?.role === "organizer" && (
+            {user?.user?.role === "organizer" && (
               <>
                 <Link href="/organizer/events" className="py-2">
                   Events
@@ -145,12 +148,12 @@ export default function Navbar() {
               </>
             )}
 
-            {user?.role === "student" && (
+            {user?.user?.role === "student" && (
               <>
-                <Link href="/students/allevents" className="py-2 border-b">
+                <Link href="/student/events" className="py-2 border-b">
                   All Events
                 </Link>
-                <Link href="/students/myevents" className="py-2 border-b">
+                <Link href="/student/my/events" className="py-2 border-b">
                   My Events
                 </Link>
               </>

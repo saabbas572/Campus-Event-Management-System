@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/router";
+import { useContext, useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { AuthContext } from "../context/AuthContext";
 
 export default function Login() {
+  const { login } = useContext(AuthContext);
   const [formData, setFormData] = useState({ email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -12,6 +17,7 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
 
     try {
       const response = await fetch("http://localhost:3000/api/auth/login", {
@@ -26,35 +32,52 @@ export default function Login() {
 
       if (response.ok) {
         toast.success("Login successful!");
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            user: data.data,
-          })
-        );
+        login(data?.data); // Update global auth state
+        // localStorage.setItem(
+        //   "user",
+        //   JSON.stringify({
+        //     user: data.data,
+        //   })
+        // );
 
-        // Determine redirection based on user role
+        // Get the route to redirect after login
+//       const redirectRoute = localStorage.getItem("redirectAfterLogin");
+// console.log(redirectRoute)
+//       if (redirectRoute) {
+//         // Clear the redirect after login
+//       localStorage.removeItem("redirectAfterLogin");
+//         // If there's a redirectRoute, go to that route
+//         setTimeout(() => {
+//           window.location.href = redirectRoute;
+//         }, 2000);
+//       }
+//       else {
+        // If no redirectRoute, redirect based on the user's role
         const role = data?.data?.user?.role;
-        let redirectPath = "/";
+        console.log(role)
+        let redirectPath = "/"; // Default to homepage if no role or role is undefined
 
         switch (role) {
           case "admin":
-            redirectPath = "/admin/events";
+            router.push("/admin/events");
             break;
           case "organizer":
-            redirectPath = "/organizer/events";
+            router.push("/organizer/events");
             break;
           case "student":
-            redirectPath = "/student/events";
+            router.push("/student/events");
             break;
           default:
             toast.error("Invalid role. Please contact support.");
+            setLoading(false);
             return;
         }
 
-        setTimeout(() => {
-          window.location.href = redirectPath;
-        }, 1000);
+        // Redirect based on role
+        // setTimeout(() => {
+        //   window.location.href = redirectPath;
+        // }, 2000);
+      // }
       } else {
         toast.error(data.message || "Login failed!");
       }
@@ -89,8 +112,9 @@ export default function Login() {
           <button
             type="submit"
             className="px-4 py-2 bg-[#8A2433] text-white rounded"
+            disabled={loading}
           >
-            Login
+            {loading ? "Logging in..." : "Login"}
           </button>
           <p className="text-center">
             Not a user?{" "}

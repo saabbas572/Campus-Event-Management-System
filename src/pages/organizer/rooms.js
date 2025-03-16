@@ -3,17 +3,21 @@ import { useEffect, useState } from "react";
 function Rooms() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const fetchRooms = async () => {
       setLoading(true);
+      setErrorMessage("");
+
       try {
         const storedUser = localStorage.getItem("user");
         const parsedUser = storedUser ? JSON.parse(storedUser) : null;
         const token = parsedUser?.user?.token;
 
         if (!token) {
-          throw new Error("No token found");
+          setErrorMessage("No token found. Please login first.");
+        return;
         }
 
         const response = await fetch(
@@ -28,13 +32,15 @@ function Rooms() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch rooms");
+          const errorResult = await response.json();
+          setErrorMessage(errorResult?.message || "Failed to fetch rooms"); // Set error message
+          return;
         }
 
         const result = await response.json();
         setRooms(result.data || []);
       } catch (error) {
-        console.error("Error fetching rooms:", error);
+        setErrorMessage(error.message); 
       } finally {
         setLoading(false);
       }
@@ -49,6 +55,11 @@ function Rooms() {
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">Available Rooms</h2>
       </div>
+
+        {/* Error Message */}
+        {errorMessage && (
+        <div className="mb-4 text-red-500 text-center">{errorMessage}</div>
+      )}
 
       {/* Rooms Table */}
       <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100">

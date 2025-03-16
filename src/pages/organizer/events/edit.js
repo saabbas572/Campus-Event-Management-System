@@ -34,7 +34,10 @@ function EditEvent() {
     const fetchEventDetails = async () => {
       setFetching(true);
       try {
-        if (!tokenRef.current) throw new Error("No token found");
+        if (!tokenRef.current) {
+          setErrorMessage("No token found. Please login first.");
+        return;
+        }
 
         const response = await fetch(
           `http://localhost:3000/api/organizer/events/${id}`,
@@ -47,7 +50,11 @@ function EditEvent() {
           }
         );
 
-        if (!response.ok) throw new Error("Failed to fetch event data");
+        if (!response.ok){
+          const errorResult = await response.json();
+        setErrorMessage(errorResult?.message || "Failed to fetch event data");
+        return;
+        };
 
         const data = await response.json();
 
@@ -112,7 +119,7 @@ function EditEvent() {
     try {
       if (!tokenRef.current) {
         // throw new Error("No token found");
-        return
+        return;
       }
 
       // Prepare updated fields (only fields that changed)

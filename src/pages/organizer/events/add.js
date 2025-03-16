@@ -35,7 +35,8 @@ function AddEvent() {
       setRooms([]); // Reset rooms while fetching
       try {
         if (!tokenRef.current) {
-          throw new Error("No token found");
+          setErrorMessage("No token found. Please login first.");
+        return;
         }
 
         // Format the start and end date-times manually
@@ -59,9 +60,9 @@ function AddEvent() {
         });
 
         if (!response.ok) {
-          const errorText = await response.text();
-          console.error("Failed to fetch rooms:", errorText);
-          throw new Error(`Failed to fetch rooms: ${response.statusText}`);
+          const errorResult = await response.json();
+        setErrorMessage(errorResult?.message || "Failed to fetch rooms");
+        return;
         }
 
         const data = await response.json();
@@ -89,14 +90,12 @@ function AddEvent() {
 
     try {
       if (!tokenRef.current) {
-        throw new Error("No token found");
+        setErrorMessage("No token found");
+        return;
       }
 
       // Convert maxAttendees to an integer
       const maxAttendees = Number(eventData.maxAttendees); // Alternative to parseInt()
-
-      // Log to confirm type
-      console.log("maxAttendees type:", typeof maxAttendees); // Should log 'number'
 
       // Format DateTime to 'YYYY-MM-DD HH:mm:ss'
       const formatDateTime = (dateTimeString) => {
@@ -126,8 +125,6 @@ function AddEvent() {
         roomId: eventData.roomId,
       };
 
-      console.log("Formatted Event Data:", formattedEventData);
-
       const response = await fetch(
         "http://localhost:3000/api/organizer/events",
         {
@@ -144,7 +141,7 @@ function AddEvent() {
       if (!response.ok) {
         console.error("Error:", data);
         setErrorMessage(data.error || "Failed to create event");
-        throw new Error(data.error || "Failed to create event");
+        return;
       }
 
       console.log("Event created successfully:", data);

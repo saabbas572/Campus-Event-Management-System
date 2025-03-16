@@ -15,6 +15,7 @@ function Events() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [registeredAt, setRegisteredAt] = useState(null);
+  const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -42,9 +43,11 @@ function Events() {
   const fetchEvents = useCallback(
     async (start, end) => {
       if (!token) {
-        console.error("🚨 No token found! Make sure the user is logged in.");
+        console.error("No token found! Make sure the user is logged in.");
         return;
       }
+
+      setErrorMessage(null);
 
       try {
         const response = await fetch(
@@ -59,7 +62,9 @@ function Events() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch events");
+          const errorResult = await response.json();
+          setErrorMessage(errorResult?.message || "Failed to fetch events. Please try again later.");
+          return;
         }
         const result = await response.json();
 
@@ -75,7 +80,7 @@ function Events() {
 
         setEvents(formattedEvents);
       } catch (error) {
-        console.error("Error fetching events:", error);
+        setErrorMessage("An error occurred while fetching events. Please try again.");
       }
     },
     [token]
@@ -100,6 +105,7 @@ function Events() {
   const handleRegister = async () => {
     if (!selectedEvent) return;
     setIsRegistering(true);
+    setErrorMessage(null); // Reset error message
 
     try {
       const response = await fetch(
@@ -114,7 +120,9 @@ function Events() {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to register for event");
+        const errorResult = await response.json();
+        setErrorMessage(errorResult?.message || "Failed to register for event. Please try again later.");
+        return;
       }
 
       const result = await response.json();
@@ -131,6 +139,7 @@ function Events() {
   const handleEventClick = async (clickInfo) => {
     const eventId = clickInfo.event.id;
     setIsModalOpen(true);
+    setErrorMessage(null); 
 
     try {
       const response = await fetch(
@@ -145,7 +154,9 @@ function Events() {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to fetch event details");
+         const errorResult = await response.json();
+        setErrorMessage(errorResult?.message || "Failed to fetch event details. Please try again later.");
+        return;
       }
 
       const result = await response.json();
@@ -183,7 +194,13 @@ function Events() {
         />
       </div>
 
-      {/* Modal for Event Details */}
+       {/* Error Message */}
+       {errorMessage && (
+        <div className="text-red-600 text-center mt-4">
+          <p>{errorMessage}</p>
+        </div>
+      )}
+      
       {/* Modal for Event Details */}
       {isModalOpen && selectedEvent && (
         <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
