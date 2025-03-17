@@ -44,7 +44,7 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
       if (response.ok && data.success) {
         setEvents(data.data);
       } else {
-        setError(data.message || "Failed to fetch events"); // Set error message in state
+        // setError(data.message || "Failed to fetch events"); // Set error message in state
       }
     } catch (error) {
       setError("An error occurred while fetching events. Please try again.");
@@ -59,11 +59,11 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
   }, [startDate, endDate]);
 
   return (
-    <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+    <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-md bg-gray-100">
       {/* Header with "Add Event" Button */}
       <div className="flex justify-between items-center mb-2">
         {/* <h1 className="text-xl font-bold">Event Management</h1> */}
-        <h1 className="text-xl font-bold mb-4">Student Events</h1>
+        <h1 className="text-xl font-bold mb-4">Registered Events</h1>
       </div>
       <div className="bg-white p-4 rounded-md">
         {/* Date Pickers */}
@@ -101,7 +101,7 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
         {loading ? (
           <p>Loading events...</p>
         ) : events.length > 0 ? (
-          <table className="w-full border-collapse border border-gray-300">
+          <table className="table w-full border-collapse border border-gray-100 rounded-md">
             <thead>
               <tr className="bg-gray-100">
                 <th className="border p-2">Title</th>
