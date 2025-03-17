@@ -75,7 +75,7 @@ function Events() {
       }
 
       const response = await fetch(
-        `http://localhost:3000/api/organizer/events/${eventId}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/events/${eventId}`,
         {
           method: "GET",
           headers: {

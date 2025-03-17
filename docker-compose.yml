@@ -3,7 +3,11 @@ services:
     image: ghcr.io/eretic431/web:latest
     container_name: web
     environment:
-      - MONGODB_URI=mongodb://mongo:27017
+      - MONGODB_URI=mongodb+srv://abdulbasit:a2ROGCvmzpAOJxu3@cluster0.z9wlx.mongodb.net/project
+      - NEXT_PUBLIC_API_URL=http://94.26.236.221
+      - JWT_SECRET=secret
+      - GMAIL_USER=ariful00892@gmail.com
+      - GMAIL_PASS="yiuh sagk rndf bjxe"
     restart: always
     ports:
       - "80:3000"

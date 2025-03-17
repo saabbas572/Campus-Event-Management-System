@@ -1,5 +1,5 @@
 import Footer from "@/components/Footer";
-import Navbar from "@/components/navbar";
+import Navbar from "@/components/Navbar";
 import { Html, Head, Main, NextScript } from "next/document";
 import { ToastContainer } from 'react-toastify';
 
