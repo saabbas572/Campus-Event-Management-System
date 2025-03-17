@@ -1,0 +1,19 @@
+services:
+  web:
+    image: ghcr.io/eretic431/web:latest
+    container_name: web
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017
+    restart: always
+    ports:
+      - "80:3000"
+    depends_on:
+      - mongo
+  mongo:
+    container_name: mongo
+    image: mongo
+    restart: always
+    volumes:
+      - ./data:/data/db
+    ports:
+      - "27017:27017"

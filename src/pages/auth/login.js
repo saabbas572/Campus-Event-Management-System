@@ -20,7 +20,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -29,7 +29,7 @@ export default function Login() {
       });
 
       const data = await response.json();
-
+      setLoading(false);
       if (response.ok) {
         toast.success("Login successful!");
         login(data?.data); // Update global auth state
@@ -79,6 +79,8 @@ export default function Login() {
         // }, 2000);
       // }
       } else {
+    
+
         toast.error(data.message || "Login failed!");
       }
     } catch (error) {

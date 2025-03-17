@@ -20,7 +20,7 @@ function RoomsPage() {
           throw new Error("No token found");
         }
 
-        const response = await fetch("http://localhost:3000/api/admin/rooms", {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -67,7 +67,7 @@ function RoomsPage() {
       }
 
       const response = await fetch(
-        `http://localhost:3000/api/admin/rooms/${roomIdToDelete}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomIdToDelete}`,
         {
           method: "DELETE",
           headers: {

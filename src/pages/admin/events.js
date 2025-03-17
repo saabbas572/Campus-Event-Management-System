@@ -4,42 +4,6 @@ function Events() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState(null);
-
-  // useEffect(() => {
-  //   const fetchEvents = async () => {
-  //     setLoading(true);
-  //     try {
-  //       const storedUser = localStorage.getItem("user");
-  //       const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-  //       const token = parsedUser?.user?.token; // Extract token safely
-
-  //       if (!token) {
-  //         throw new Error("No token found");
-  //       }
-
-  //       const response = await fetch("http://localhost:3000/api/admin/events", {
-  //         method: "GET",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           Authorization: `Bearer ${token}`, // Attach token
-  //         },
-  //       });
-
-  //       if (!response.ok) {
-  //         throw new Error("Failed to fetch events");
-  //       }
-
-  //       const result = await response.json();
-  //       setEvents(result.data || []); // Extracts events from "data"
-  //     } catch (error) {
-  //       console.error("Error fetching events:", error);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchEvents();
-  // }, []);
   
   useEffect(() => {
     // Run only on the client side
@@ -64,7 +28,7 @@ function Events() {
 
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3000/api/admin/events", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/events`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -93,7 +57,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/admin/events/${eventId}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/events/${eventId}`,
         {
           method: "PUT",
           headers: {

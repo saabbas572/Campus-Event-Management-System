@@ -16,6 +16,11 @@ export default function StudentEvents() {
   const [startDate, setStartDate] = useState(defaultStartDate);
   const [endDate, setEndDate] = useState(defaultEndDate);
 
+  const [feedbackEvent, setFeedbackEvent] = useState(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [feedbackSuccess, setFeedbackSuccess] = useState("");
+
   const fetchEvents = async () => {
     if (!user) {
       setError("User not authenticated");
@@ -23,12 +28,12 @@ export default function StudentEvents() {
     }
 
     setLoading(true);
-    setError(""); // Reset error
-console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${endDate}&events=my`)
+    setError("");
+
     try {
       const token = user.token;
       const response = await fetch(
-        `http://localhost:3000/api/student/events?start=${startDate}&end=${endDate}&events=my`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${startDate}&end=${endDate}&events=my`,
         {
           method: "GET",
           headers: {
@@ -58,6 +63,54 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
     fetchEvents();
   }, [startDate, endDate]);
 
+     // Function to check if an event has ended
+     const hasEventEnded = (endDateTime) => {
+      return new Date(endDateTime) < new Date();
+    };
+
+    const openFeedbackModal = (event) => {
+      setFeedbackEvent(event);
+      setRating(5);
+      setComment("");
+      setFeedbackSuccess("");
+    };
+  
+    const submitFeedback = async () => {
+      if (!rating || !comment) {
+        setFeedbackSuccess("Please provide both rating and comment.");
+        return;
+      }
+  
+      try {
+        const token = user.token;
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/student/events/feedback`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              eventId: feedbackEvent._id,
+              rating,
+              comment,
+            }),
+          }
+        );
+  
+        const data = await response.json();
+  
+        if (response.ok) {
+          setFeedbackSuccess("Feedback submitted successfully!");
+        } else {
+          setFeedbackSuccess(data.message || "Failed to submit feedback.");
+        }
+      } catch (error) {
+        setFeedbackSuccess("An error occurred while submitting feedback.");
+      }
+    };
+
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-md bg-gray-100">
       {/* Header with "Add Event" Button */}
@@ -69,7 +122,7 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
         {/* Date Pickers */}
         <div className="flex items-center space-x-4 mb-4">
           <div>
-            <label className="block font-semibold">Start Date:</label>
+            <label className="block font-semibold">From:</label>
             <input
               type="date"
               value={startDate}
@@ -78,7 +131,7 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
             />
           </div>
           <div>
-            <label className="block font-semibold">End Date:</label>
+            <label className="block font-semibold">To:</label>
             <input
               type="date"
               value={endDate}
@@ -88,7 +141,7 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
           </div>
           <button
             onClick={fetchEvents}
-            className="bg-blue-600 text-white px-4 py-1.5 h-10 rounded hover:bg-blue-700"
+            className="bg-[#8A2433] text-white px-4 py-1.5 h-10 rounded hover:bg-[#4e2c32]"
           >
             Search
           </button>
@@ -109,6 +162,7 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
                 <th className="border p-2">Start Date</th>
                 <th className="border p-2">End Date</th>
                 <th className="border p-2">Category</th>
+                <th className="border p-2">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -119,6 +173,18 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
                   <td className="border p-2">{event.startDateTime}</td>
                   <td className="border p-2">{event.endDateTime}</td>
                   <td className="border p-2">{event.category}</td>
+                  <td className="border p-2">
+                    {hasEventEnded(event.endDateTime) ? (
+                      <button
+                        onClick={() => openFeedbackModal(event)}
+                        className="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-700"
+                      >
+                        Give Feedback
+                      </button>
+                    ) : (
+                      <span className="text-gray-400">Ongoing</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -127,6 +193,46 @@ console.log(`http://localhost:3000/api/student/events?start=${startDate}&end=${e
           <p className="text-gray-500">No events found for the selected dates.</p>
         )}
       </div>
+
+      {/* Feedback Modal */}
+      {feedbackEvent && (
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50">
+          <div className="bg-white p-6 rounded-md shadow-lg w-96">
+            <h2 className="text-lg font-bold mb-4">Give Feedback for {feedbackEvent.title}</h2>
+
+            <label className="block font-semibold">Rating (1-5):</label>
+            <input
+              type="number"
+              min="1"
+              max="5"
+              value={rating}
+              onChange={(e) => setRating(Number(e.target.value))}
+              className="border px-2 py-1 w-full rounded"
+            />
+
+            <label className="block font-semibold mt-2">Comment:</label>
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              className="border px-2 py-1 w-full rounded"
+            ></textarea>
+
+            <div className="mt-2">
+            <button
+              onClick={submitFeedback}
+              className="bg-[#8A2433] text-white text-sm px-2 py-1 rounded hover:bg-[#4e2c32]"
+            >
+              Submit Feedback
+            </button>
+            <button onClick={() => setFeedbackEvent(null)} className="ml-2 px-2 py-1 text-sm bg-gray-500 text-white rounded hover:bg-gray-700">
+              Cancel
+            </button>
+            </div>
+
+            {feedbackSuccess && <p className="mt-2 text-blue-500">{feedbackSuccess}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

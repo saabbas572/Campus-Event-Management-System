@@ -21,7 +21,7 @@ function Rooms() {
         }
 
         const response = await fetch(
-          "http://localhost:3000/api/organizer/rooms/available",
+          `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/rooms/available`,
           {
             method: "GET",
             headers: {

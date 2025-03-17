@@ -28,7 +28,7 @@ function AddRoom() {
         throw new Error("No token found");
       }
 
-      const response = await fetch("http://localhost:3000/api/admin/rooms", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

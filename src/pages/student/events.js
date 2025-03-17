@@ -51,7 +51,7 @@ function Events() {
 
       try {
         const response = await fetch(
-          `http://localhost:3000/api/student/events?start=${start}&end=${end}`,
+          `${process.env.NEXT_PUBLIC_API_URL}/api/student/events?start=${start}&end=${end}`,
           {
             method: "GET",
             headers: {
@@ -109,7 +109,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/student/events/${selectedEvent._id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/student/events/${selectedEvent._id}`,
         {
           method: "PUT",
           headers: {
@@ -143,7 +143,7 @@ function Events() {
 
     try {
       const response = await fetch(
-        `http://localhost:3000/api/student/events/${eventId}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/student/events/${eventId}`,
         {
           method: "GET",
           headers: {
@@ -239,7 +239,7 @@ function Events() {
             ) : (
               <button
                 onClick={handleRegister}
-                className="mt-4 bg-blue-500 text-white px-2 py-1.5 rounded-md"
+                className="mt-4 text-sm bg-[#8A2433] text-white px-2 py-1.5 rounded-md"
                 disabled={isRegistering || selectedEvent.spaceLeft==0}
               >
                 {isRegistering ? "Registering..." : "Register"}
@@ -249,7 +249,7 @@ function Events() {
            
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="mt-4 bg-red-500 text-white px-2 py-1.5 rounded-md ml-2"
+                className="mt-4 px-2 py-1.5 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"
               >
                 Close
               </button>

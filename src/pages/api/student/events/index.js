@@ -4,6 +4,7 @@ import Event from '../../../../models/Event';
 import EventRegistration from '../../../../models/EventRegistration';
 import { authenticate, authorizeRole } from '../../../../middleware/auth';
 import moment from 'moment';
+import mongoose from 'mongoose';
 
 async function handler(req, res) {
     if (req.method !== 'GET') {
@@ -42,12 +43,31 @@ async function handler(req, res) {
         let availableEvents = [];
         if (events === 'my') {
             // Find registrations for the current student and populate event details.
-            const eventsData = await EventRegistration.find({ student: req.user.userId }).populate({
-                path: 'event',
-                match: {
-                    ...dateFilter
+            const eventsData = await EventRegistration.aggregate([
+                // Filter registrations by student
+                {
+                    $match: {
+                        student: new mongoose.Types.ObjectId(req.user.userId),
+                    }
+                },
+                // Join with the events collection
+                {
+                    $lookup: {
+                        from: "events",
+                        localField: "event",
+                        foreignField: "_id",
+                        as: "event"
+                    }
+                },
+                // Flatten the event array (each registration should reference exactly one event)
+                { $unwind: "$event" },
+                // Filter events based on the date range
+                {
+                    $match: {
+                        "event.startDateTime": {  ...dateFilter.startDateTime }
+                    }
                 }
-            });
+            ]);
 
             availableEvents = eventsData.map(registration => ({
                 _id: registration.event._id,

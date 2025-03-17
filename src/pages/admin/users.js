@@ -18,9 +18,9 @@ export default function Users() {
       console.error("No token found");
       return;
     }
-
+    
     try {
-      const response = await fetch("http://localhost:3000/api/admin/users", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/users`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
