@@ -1,0 +1,23 @@
+/* Ensure the entire date cell is highlighted */
+.hasEvent {
+  /* background-color: rgba(255, 159, 137, 0.6) !important; */
+  background-color: rgba(252, 82, 44, 0.6) !important;
+  border-radius: 6px;
+  font-weight: bold;
+  text-align: center;
+  transition: background-color 0.3s ease;
+}
+
+/* Ensure full cell highlight */
+.fc-daygrid-day.hasEvent {
+  background-color: rgba(255, 159, 137, 0.6) !important;
+  border-radius: 6px;
+}
+
+/* Hover effect */
+.fc-daygrid-day.hasEvent:hover {
+  background-color: rgba(255, 111, 97, 0.9) !important;
+}
+/* .fc .fc-daygrid-day-frame {
+  background-color: red;
+} */
