@@ -20,6 +20,7 @@ const EventSchema = new mongoose.Schema(
             required: [true, 'Please provide the end date and time for the event.'],
             validate: {
                 validator: function (value) {
+                    if (!this.startDateTime) return true;
                     return value > this.startDateTime;
                 },
                 message: 'End date and time must be after start date and time.',
@@ -50,5 +51,13 @@ const EventSchema = new mongoose.Schema(
 
 // Add index for better performance on event queries
 EventSchema.index({ startDateTime: 1, endDateTime: 1, status: 1 });
+
+// Validate start and end date-time
+EventSchema.pre('save', function (next) {
+    if (this.endDateTime <= this.startDateTime) {
+        return next(new Error('End date and time must be after start date and time.'));
+    }
+    next();
+});
 
 export default mongoose.models.Event || mongoose.model('Event', EventSchema);

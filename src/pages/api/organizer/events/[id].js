@@ -137,7 +137,7 @@ async function handler(req, res) {
         const event = await Event.findOneAndUpdate(
           { _id: id, organizer: req.user.userId },
           updateData,
-          { new: true, runValidators: true }
+          { new: true, runValidators: true, context: 'query' }
         );
         if (!event) {
           return res.status(404).json({ success: false, error: 'Event not found' });
