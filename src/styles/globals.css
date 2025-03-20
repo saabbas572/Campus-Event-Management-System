@@ -28,6 +28,11 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.table {
+  background: #FFFFFF;
+  color: #000000;
+  font-family: Arial, Helvetica, sans-serif;
+}
 
 /* Highlight the date cell that contains an event */
 .fc-daygrid-day .highlight-event-day {
