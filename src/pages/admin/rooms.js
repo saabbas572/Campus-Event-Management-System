@@ -99,10 +99,10 @@ function RoomsPage() {
   };
 
   return (
-    <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+    <div className="mx-auto my-6 lg:my-10 min-w-10/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
       {/* Header with Add Room Button */}
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold">Rooms</h2>
+        <h2 className="text-xl font-bold">Room Management</h2>
         <button
           onClick={() => router.push("/admin/rooms/add")}
           className="px-2 py-1.5 text-sm bg-[#8A2433] text-white rounded hover:bg-[#532d33]"

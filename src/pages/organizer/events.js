@@ -50,7 +50,6 @@ function Events() {
         setEvents(result.data || []);
       } catch (error) {
         setErrorMessage("An error occurred while fetching events.");
-        console.error("Error fetching events:", error);
       } finally {
         setLoading(false);
       }
@@ -59,11 +58,9 @@ function Events() {
     fetchEvents();
   }, []);
 
-  console.log(events);
-
-  const handleEdit = (eventId) => {
-    router.push(`/organizer/events/edit?id=${eventId}`);
-  };
+  // const handleEdit = (eventId) => {
+  //   router.push(`/organizer/events/edit?id=${eventId}`);
+  // };
 
   const fetchEventDetails = async (eventId) => {
     try {
@@ -115,7 +112,7 @@ function Events() {
   // Function to handle feedback modal
   const handleViewFeedback = async (eventId) => {
     const eventData = await fetchEventDetails(eventId);
-    console.log(eventData);
+
     if (eventData) {
       setSelectedEvent(eventData);
       setFeedbacks(eventData.feedbacks || []);
@@ -216,27 +213,28 @@ function Events() {
             </tr>
           </thead>
           <tbody>
-  {loading ? (
-    <tr>
-      <td colSpan="6" className="text-center">
-        Loading...
-      </td>
-    </tr>
-  ) : events.length > 0 ? (
-    events.map((event) => {
-      const isPastEvent = new Date(event.endDateTime) < new Date();
-      const isUpcomingEvent = new Date(event.startDateTime) > new Date();
-      const isPending = event.status === "pending";
+            {loading ? (
+              <tr>
+                <td colSpan="6" className="text-center">
+                  Loading...
+                </td>
+              </tr>
+            ) : events.length > 0 ? (
+              events.map((event) => {
+                const isPastEvent = new Date(event.endDateTime) < new Date();
+                const isUpcomingEvent =
+                  new Date(event.startDateTime) > new Date();
+                const isPending = event.status === "pending";
 
-      return (
-        <tr key={event._id}>
-          <td>{event.title}</td>
-          <td>{event.description}</td>
-          <td>{event.category}</td>
-          <td>{event.maxAttendees}</td>
-          <td>
-            <p
-              className={`p-1.5 rounded-md text-white 
+                return (
+                  <tr key={event._id}>
+                    <td>{event.title}</td>
+                    <td>{event.description}</td>
+                    <td>{event.category}</td>
+                    <td>{event.maxAttendees}</td>
+                    <td>
+                      <p
+                        className={`p-1.5 rounded-md text-white 
               ${
                 event.status === "approved"
                   ? "bg-green-600"
@@ -244,67 +242,68 @@ function Events() {
                   ? "bg-red-700"
                   : "bg-gray-600"
               }`}
-            >
-              {event.status.charAt(0).toUpperCase() +
-                event.status.slice(1)}
-            </p>
-          </td>
-          <td className="space-x-2">
-            {/* View button always available */}
-            <button
-              onClick={() => handleView(event._id)}
-              className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-700 mb-1"
-            >
-              👁️
-            </button>
+                      >
+                        {event.status.charAt(0).toUpperCase() +
+                          event.status.slice(1)}
+                      </p>
+                    </td>
+                    <td className="space-x-2">
+                      {/* View button always available */}
+                      <button
+                        onClick={() => handleView(event._id)}
+                        className="px-2 py-1 bg-blue-400 text-white rounded hover:bg-blue-600 mb-1 "
+                      >
+                        👁️
+                      </button>
 
-            {isPending || isUpcomingEvent ? (
-              // If event is pending or ongoing, show edit and delete options
-              <>
-                <button
-                  onClick={() =>
-                    router.push(`/organizer/events/edit?id=${event._id}`)
-                  }
-                  className="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-700 mb-1"
-                >
-                  ✏️
-                </button>
-                <button
-                  onClick={() => openConfirmModal(event._id)}
-                  className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-700"
-                >
-                  ❌
-                </button>
-              </>
-            ) : isPastEvent ? (
-              // If event is past, show feedback option
-              <button
-                onClick={() => handleViewFeedback(event._id)}
-                className="px-2 py-1 bg-purple-500 text-white rounded hover:bg-purple-700"
-              >
-                View Feedback
-              </button>
-            ) : null}
-          </td>
-        </tr>
-      );
-    })
-  ) : (
-    <tr>
-      <td colSpan="6" className="text-center">
-        No events available
-      </td>
-    </tr>
-  )}
-</tbody>
-
+                      {isPending || isUpcomingEvent ? (
+                        // If event is pending or ongoing, show edit and delete options
+                        <>
+                          <button
+                            onClick={() =>
+                              router.push(
+                                `/organizer/events/edit?id=${event._id}`
+                              )
+                            }
+                            className="px-2 py-1 bg-yellow-500 text-white rounded hover:bg-yellow-700  mb-1"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            onClick={() => openConfirmModal(event._id)}
+                            className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-700"
+                          >
+                            ❌
+                          </button>
+                        </>
+                      ) : isPastEvent ? (
+                        // If event is past, show feedback option
+                        <button
+                          onClick={() => handleViewFeedback(event._id)}
+                          className="px-2 py-1 bg-purple-500 text-white rounded hover:bg-purple-700"
+                        >
+                          View Feedback
+                        </button>
+                      ) : null}
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan="6" className="text-center">
+                  No events available
+                </td>
+              </tr>
+            )}
+          </tbody>
         </table>
       </div>
 
       {/* Modal to view event details */}
       {isModalOpen && selectedEvent && (
-        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 ">
-          <div className="bg-slate-100 p-6 rounded-lg w-11/12 md:w-1/3 shadow-2xl">
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
+          <div className="bg-slate-100 p-6 rounded-lg w-96 shadow-2xl overflow-y-scroll">
             <h2 className="text-2xl font-bold mb-4">{selectedEvent.title}</h2>
             <div className="mb-2">
               <strong>Category:</strong> {selectedEvent.category}
@@ -342,7 +341,7 @@ function Events() {
       {/* Confirmation Modal */}
       {isConfirmModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 ">
-          <div className="bg-white p-6 rounded-lg w-11/12 md:w-1/3 shadow-xl">
+          <div className="bg-white p-6 rounded-lg w-96 shadow-xl">
             <h2 className="text-xl font-bold mb-4">Confirm Deletion</h2>
             <p>Are you sure you want to delete this event?</p>
             <div className="mt-4 space-x-4">
@@ -365,9 +364,11 @@ function Events() {
 
       {/* feedback modal */}
       {isFeedbackModalOpen && (
-        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
-          <div className="bg-white p-6 rounded-lg w-11/12 md:w-1/3 shadow-2xl">
-            <h2 className="text-xl font-bold mb-4">Event Feedback</h2>
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50 ">
+          <div className="bg-white p-6 rounded-lg  shadow-2xl w-96">
+            <h2 className="text-xl font-bold mb-4">
+              {selectedEvent?.title} user feedbacks
+            </h2>
             {feedbacks.length > 0 ? (
               feedbacks.map((feedback) => (
                 <div key={feedback._id} className="mb-3">

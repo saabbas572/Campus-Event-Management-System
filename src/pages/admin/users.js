@@ -47,7 +47,7 @@ export default function Users() {
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl lg:text-2xl font-bold">User Management</h1>
       </div>
-      <div className="overflow-auto rounded-box border border-base-content/5 bg-base-100">
+      <div className="overflow-auto max-h-screen rounded-box border border-base-content/5 bg-base-100">
         <table className="table">
           {/* Table Head */}
           <thead>

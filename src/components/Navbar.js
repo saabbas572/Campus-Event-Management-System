@@ -21,7 +21,6 @@ export default function Navbar() {
   //     }
   //   }
   // }, [user]);
-  console.log(user);
 
   const handleLogout = () => {
     localStorage.removeItem("user");

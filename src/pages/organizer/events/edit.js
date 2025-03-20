@@ -138,6 +138,8 @@ function EditEvent() {
         return;
       }
 
+      console.log(updatedFields)
+
       // Send the updated fields in the PUT request
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/events/${id}`,
@@ -151,10 +153,13 @@ function EditEvent() {
         }
       );
 
+      console.log(response)
+
       if (!response.ok) {
         const errorData = await response.json(); // Get error details from response
         setErrorMessage(errorData.error || "Failed to update event");
         // throw new Error(errorData.message || "Failed to update event");
+        return
       }
 
       toast.success("Event updated successfully!");

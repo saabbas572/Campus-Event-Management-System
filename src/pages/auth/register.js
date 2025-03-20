@@ -43,6 +43,9 @@ export default function Register() {
 
       const data = await response.json();
       console.log("Response Data:", data?.data);
+      const role = data?.data?.user?.role;
+      console.log("Role:", role);
+
 
       if (response.ok) {
         toast.success("Registration successful!");
@@ -132,7 +135,7 @@ export default function Register() {
 
           <button
             type="submit"
-            className="px-4 py-2 bg-[#8A2433] text-white rounded"
+            className="px-4 py-2 bg-[#8A2433] text-white rounded cursor-pointer"
           >
             Register
           </button>

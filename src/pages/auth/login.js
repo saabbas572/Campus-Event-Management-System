@@ -65,7 +65,7 @@ export default function Login() {
             router.push("/organizer/events");
             break;
           case "student":
-            router.push("/student/events");
+            router.push("/");
             break;
           default:
             toast.error("Invalid role. Please contact support.");
@@ -113,7 +113,7 @@ export default function Login() {
           />
           <button
             type="submit"
-            className="px-4 py-2 bg-[#8A2433] text-white rounded"
+            className="px-4 py-2 bg-[#8A2433] text-white rounded cursor-pointer"
             disabled={loading}
           >
             {loading ? "Logging in..." : "Login"}

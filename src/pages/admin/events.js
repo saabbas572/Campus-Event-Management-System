@@ -133,7 +133,7 @@ function Events() {
                   </td>
                   <td>
                     {event.status !== "approved" ? (
-                      <>
+                      <div className="flex">
                         <button
                           onClick={() => handleStatusChange(event._id, "approved")}
                           className="mr-2 px-2 py-1 bg-green-500 text-white rounded hover:bg-green-600"
@@ -146,7 +146,7 @@ function Events() {
                         >
                           ❌
                         </button>
-                      </>
+                      </div>
                     ) : (
                       <p>Done</p>
                     )}

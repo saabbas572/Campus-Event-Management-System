@@ -37,13 +37,12 @@ function Events() {
   if (isLoading) {
     return <span>Loading...</span>;
   }
-  console.log(events);
 
   // Fetch events based on the selected month
   const fetchEvents = useCallback(
     async (start, end) => {
       if (!token) {
-        console.error("No token found! Make sure the user is logged in.");
+        // console.error("No token found! Make sure the user is logged in.");
         return;
       }
 
@@ -68,7 +67,6 @@ function Events() {
         }
         const result = await response.json();
 
-        console.log(result);
         // Convert API response to FullCalendar format
         const formattedEvents = result?.data?.map((event) => ({
           id: event._id, // Unique identifier
@@ -180,7 +178,7 @@ function Events() {
   };
 
   return (
-    <div className="my-8">
+    <div className="my-8 mx-0 lg:mx-2">
       <h1 className="text-3xl font-bold text-center mb-6">Event Calendar</h1>
       <div className="bg-white p-4 shadow-md rounded-md">
         <FullCalendar
