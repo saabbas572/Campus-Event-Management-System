@@ -91,6 +91,11 @@ async function handler(req, res) {
                 return res.status(400).json({ success: false, error: 'Cannot join an event that is not approved' });
             }
 
+            // Check if the event is in the past (i.e. event.endDateTime is before now)
+            if (event.endDateTime < Date.now()) {
+                return res.status(400).json({ success: false, error: 'Event has already ended' });
+            }
+
             // Check if the student has already registered
             const existingRegistration = await EventRegistration.findOne({ event: eventId, student: req.user.userId });
             if (existingRegistration) {
