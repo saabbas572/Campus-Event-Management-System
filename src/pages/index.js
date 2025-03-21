@@ -16,7 +16,7 @@ export default function Home() {
         alt="Memorial University" 
         layout="fill" 
         // objectFit="cover"
-        className="opacity-60 "
+        // className="opacity-60 "
       />
     </div>
 

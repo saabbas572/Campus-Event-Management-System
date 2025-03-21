@@ -88,6 +88,11 @@ async function handler(req, res) {
         const { status, startDateTime, endDateTime, ...otherData } = req.body;
         const updateData = { ...otherData, status: 'pending' };
 
+        if (otherData.maxAttendees || otherData.room) {
+          otherData.maxAttendees = undefined;
+          otherData.room = undefined;
+        }
+
         // If time fields are provided, process time update logic
         let newRequestedStart, newRequestedEnd;
         if (startDateTime || endDateTime) {

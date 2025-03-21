@@ -70,7 +70,7 @@ export default function Users() {
               </tr>
             ) : users.length > 0 ? (
               users.map((user) => (
-                <tr key={user.id} className="text-center">
+                <tr key={user.id}>
                   <td>{user.name}</td>
                   <td>{user.email}</td>
                   <td>{user.role}</td>
