@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { AuthContext } from "@/pages/context/AuthContext";
 
 function AddRoom() {
+  const { user } = useContext(AuthContext);
   const [roomName, setRoomName] = useState("");
   const [address, setAddress] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -20,11 +22,8 @@ function AddRoom() {
 
     setLoading(true);
     try {
-      const storedUser = localStorage.getItem("user");
-      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-      const token = parsedUser?.user?.token;
 
-      if (!token) {
+      if (!user?.token) {
         throw new Error("No token found");
       }
 
@@ -32,7 +31,7 @@ function AddRoom() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${user?.token}`,
         },
         body: JSON.stringify({
           name: roomName,
@@ -42,7 +41,7 @@ function AddRoom() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to add room");
+        toast.error("Failed to add room");
       }
 
       toast.success("Room added successfully!");

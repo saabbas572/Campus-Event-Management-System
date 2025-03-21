@@ -1,7 +1,11 @@
 import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../context/AuthContext";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function RoomsPage() {
+  const { user } = useContext(AuthContext);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false); // Modal visibility state
@@ -12,24 +16,22 @@ function RoomsPage() {
     const fetchRooms = async () => {
       setLoading(true);
       try {
-        const storedUser = localStorage.getItem("user");
-        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-        const token = parsedUser?.user?.token;
 
-        if (!token) {
-          throw new Error("No token found");
+        if (!user?.token) {
+          toast.error("No token found");
+          return;
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${user?.token}`,
           },
         });
 
         if (!response.ok) {
-          throw new Error("Failed to fetch rooms");
+          toast.error("Failed to fetch rooms");
         }
 
         const result = await response.json();
@@ -58,12 +60,9 @@ function RoomsPage() {
   // Confirm Delete
   const confirmDelete = async () => {
     try {
-      const storedUser = localStorage.getItem("user");
-      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-      const token = parsedUser?.user?.token;
 
-      if (!token) {
-        throw new Error("No token found");
+      if (!user?.token) {
+        toast.error("No token found");
       }
 
       const response = await fetch(
@@ -72,15 +71,16 @@ function RoomsPage() {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${user?.token}`,
           },
         }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete room");
+        toast.error("Failed to delete room");
       }
 
+      toast.success("Successfully removed")
       // Remove room from UI after deletion
       setRooms((prevRooms) =>
         prevRooms.filter((room) => room._id !== roomIdToDelete)
@@ -100,6 +100,7 @@ function RoomsPage() {
 
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-10/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+       <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
       {/* Header with Add Room Button */}
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-bold">Room Management</h2>

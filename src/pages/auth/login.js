@@ -20,13 +20,16 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(formData),
+        }
+      );
 
       const data = await response.json();
       setLoading(false);
@@ -41,20 +44,20 @@ export default function Login() {
         // );
 
         // Get the route to redirect after login
-//       const redirectRoute = localStorage.getItem("redirectAfterLogin");
-// console.log(redirectRoute)
-//       if (redirectRoute) {
-//         // Clear the redirect after login
-//       localStorage.removeItem("redirectAfterLogin");
-//         // If there's a redirectRoute, go to that route
-//         setTimeout(() => {
-//           window.location.href = redirectRoute;
-//         }, 2000);
-//       }
-//       else {
+        //       const redirectRoute = localStorage.getItem("redirectAfterLogin");
+        // console.log(redirectRoute)
+        //       if (redirectRoute) {
+        //         // Clear the redirect after login
+        //       localStorage.removeItem("redirectAfterLogin");
+        //         // If there's a redirectRoute, go to that route
+        //         setTimeout(() => {
+        //           window.location.href = redirectRoute;
+        //         }, 2000);
+        //       }
+        //       else {
         // If no redirectRoute, redirect based on the user's role
         const role = data?.data?.user?.role;
-        console.log(role)
+
         let redirectPath = "/"; // Default to homepage if no role or role is undefined
 
         switch (role) {
@@ -77,14 +80,12 @@ export default function Login() {
         // setTimeout(() => {
         //   window.location.href = redirectPath;
         // }, 2000);
-      // }
+        // }
       } else {
-    
-
         toast.error(data.message || "Login failed!");
       }
     } catch (error) {
-      console.error("Error logging in:", error);
+      // console.error("Error logging in:", error);
       toast.error("An error occurred. Please try again.");
     }
   };

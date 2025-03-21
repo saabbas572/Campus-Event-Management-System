@@ -1,10 +1,12 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { AuthContext } from "@/pages/context/AuthContext";
 
 function EditRoom() {
+    const { user } = useContext(AuthContext);
   const [roomName, setRoomName] = useState("");
   const [address, setAddress] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -20,18 +22,15 @@ function EditRoom() {
 
     const fetchRoom = async () => {
       try {
-        const storedUser = localStorage.getItem("user");
-        const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-        const token = parsedUser?.user?.token;
 
-        if (!token) {
-          throw new Error("No token found");
+        if (!user?.token) {
+          toast.error("No token found");
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
           method: "GET",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${user?.token}`,
           },
         });
 
@@ -40,7 +39,6 @@ function EditRoom() {
         }
 
         const data = await response.json();
-        console.log('room',data)
         setRoomName(data?.data?.name);
         setAddress(data.data?.address);
         setCapacity(data?.data?.capacity);
@@ -65,11 +63,8 @@ function EditRoom() {
 
     setLoading(true);
     try {
-      const storedUser = localStorage.getItem("user");
-      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-      const token = parsedUser?.user?.token;
 
-      if (!token) {
+      if (!user?.token) {
         throw new Error("No token found");
       }
 
@@ -77,7 +72,7 @@ function EditRoom() {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${user?.token}`,
         },
         body: JSON.stringify({
           name: roomName,
@@ -87,11 +82,14 @@ function EditRoom() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to update room");
+        toast.error("Failed to update room");
       }
 
       toast.success("Room updated successfully!");
-      router.push("/admin/rooms"); // Redirect to rooms list
+      setTimeout(() => {
+        router.push("/admin/rooms"); // Redirect to rooms list
+      }, 1500);
+     
     } catch (error) {
       console.error("Error updating room:", error);
       toast.error("Failed to update room. Please try again.");
