@@ -24,7 +24,8 @@ function AddRoom() {
     try {
 
       if (!user?.token) {
-        throw new Error("No token found");
+        toast.error("No token found");
+        return;
       }
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms`, {
@@ -42,10 +43,14 @@ function AddRoom() {
 
       if (!response.ok) {
         toast.error("Failed to add room");
+        return;
       }
 
       toast.success("Room added successfully!");
-      router.push("/admin/rooms"); // Redirect to rooms list
+      setTimeout(() => {
+        router.push("/admin/rooms"); // Redirect to rooms list
+      }, 1000);
+      
     } catch (error) {
       console.error("Error adding room:", error);
       toast.error("Failed to add room. Please try again.");

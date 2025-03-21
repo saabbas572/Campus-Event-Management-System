@@ -59,7 +59,7 @@ export default function StudentEvents() {
       if (response.ok && data.success) {
         setEvents(data.data);
       } else {
-        // setError(data.message || "Failed to fetch events"); // Set error message in state
+        setError(data?.message || "Failed to fetch events"); // Set error message in state
       }
     } catch (error) {
       setError("An error occurred while fetching events. Please try again.");

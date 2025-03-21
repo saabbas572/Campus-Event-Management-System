@@ -92,12 +92,53 @@ function Events() {
     fetchEvents(start, end);
   }, [fetchEvents]);
 
+  // ✅ Use useEffect to apply highlighting after events are updated
+  useEffect(() => {
+    if (events.length === 0) return;
+  
+    // Function to highlight dates after events load
+    const highlightDates = () => {
+      document.querySelectorAll(".fc-daygrid-day").forEach((cell) => {
+        const dateStr = cell.getAttribute("data-date");
+        const hasEvent = events.some((event) => event.start.split("T")[0] === dateStr);
+  
+        if (hasEvent) {
+          cell.style.backgroundColor = "rgba(255, 159, 137, 0.6)"; // Light orange
+          cell.style.borderRadius = "6px";
+        } else {
+          cell.style.backgroundColor = ""; // Reset if no event
+        }
+      });
+    };
+  
+    highlightDates(); // Call the function after events update
+  }, [events]); // Runs every time events change
+  
+
   // Handle when the user navigates between months
+  // const handleDateSet = (dateInfo) => {
+  //   const start = dateInfo.startStr;
+  //   const end = dateInfo.endStr;
+  //   setCalendarRange({ start, end });
+  //   fetchEvents(start, end);
+  // };
+
   const handleDateSet = (dateInfo) => {
     const start = dateInfo.startStr;
     const end = dateInfo.endStr;
     setCalendarRange({ start, end });
     fetchEvents(start, end);
+  
+    setTimeout(() => {
+      document.querySelectorAll(".fc-daygrid-day").forEach((cell) => {
+        const dateStr = cell.getAttribute("data-date");
+        const hasEvent = events.some((event) => event.start.split("T")[0] === dateStr);
+        if (hasEvent) {
+          cell.style.backgroundColor = "rgba(255, 159, 137, 0.6)"; // Light orange
+          cell.style.borderRadius = "6px";
+        }
+      });
+    }, 500); // Small delay to ensure calendar updates
   };
 
   // Register for an event

@@ -52,7 +52,7 @@ function Events() {
       // console.error("No token found");
       return;
     }
-
+    const toastId = toast.loading("Status updating...");
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/admin/events/${eventId}`,
@@ -68,10 +68,13 @@ function Events() {
 
       if (!response.ok) {
         const errorResult = await response.json();
+        toast.dismiss(toastId);
         toast.error(errorResult?.message || "Failed to approve");
       }
-      toast.success(newStatus.charAt(0).toUpperCase() +
-      newStatus.slice(1) + " successfully");
+      toast.dismiss(toastId); // Dismiss loading toast before success message
+      toast.success(
+        newStatus.charAt(0).toUpperCase() + newStatus.slice(1) + " successfully"
+      );
       setEvents((prevEvents) =>
         prevEvents.map((event) =>
           event._id === eventId ? { ...event, status: newStatus } : event
@@ -84,7 +87,7 @@ function Events() {
 
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-10/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
-       <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
       {/* Header with "Add Event" Button */}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl font-bold">Event Management</h1>
@@ -125,7 +128,8 @@ function Events() {
                       className={`p-1.5 rounded-md text-white ${
                         event.status === "approved"
                           ? "bg-green-600"
-                          : event.status === "rejected"? "bg-red-600"
+                          : event.status === "rejected"
+                          ? "bg-red-600"
                           : "bg-gray-600"
                       }`}
                     >
@@ -134,7 +138,7 @@ function Events() {
                     </p>
                   </td>
                   <td>
-                    {event.status !== "approved" ? (
+                    {event.status === "pending" ? (
                       <div className="flex">
                         <button
                           onClick={() =>

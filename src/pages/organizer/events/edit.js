@@ -31,7 +31,7 @@ function EditEvent() {
       try {
         if (!user?.token) {
           setErrorMessage("No token found.");
-        return;
+          return;
         }
 
         const response = await fetch(
@@ -45,11 +45,11 @@ function EditEvent() {
           }
         );
 
-        if (!response.ok){
+        if (!response.ok) {
           const errorResult = await response.json();
-        setErrorMessage(errorResult?.message || "Failed to fetch event data");
-        return;
-        };
+          setErrorMessage(errorResult?.message || "Failed to fetch event data");
+          return;
+        }
 
         const data = await response.json();
 
@@ -77,7 +77,7 @@ function EditEvent() {
           roomId: event?.room?._id || "",
         }));
       } catch (error) {
-        console.error("Error fetching event:", error);
+        // console.error("Error fetching event:", error);
         toast.error("Failed to load event details.");
       } finally {
         setFetching(false);
@@ -132,8 +132,6 @@ function EditEvent() {
         return;
       }
 
-      console.log(updatedFields)
-
       // Send the updated fields in the PUT request
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/events/${id}`,
@@ -151,11 +149,11 @@ function EditEvent() {
         const errorData = await response.json(); // Get error details from response
         setErrorMessage(errorData.error || "Failed to update event");
         // throw new Error(errorData.message || "Failed to update event");
-        return
+        return;
       }
 
       toast.success("Event updated successfully!");
-      
+
       setTimeout(() => {
         router.push("/organizer/events");
       }, 1000);
@@ -167,7 +165,11 @@ function EditEvent() {
   };
 
   if (fetching) {
-    return <p className="text-center text-[#8A2433]"><span className="loading loading-dots loading-xl"></span></p>;
+    return (
+      <p className="text-center text-[#8A2433]">
+        <span className="loading loading-dots loading-xl"></span>
+      </p>
+    );
   }
 
   return (
@@ -258,7 +260,7 @@ function EditEvent() {
         </div>
 
         {/* Max Attendees */}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <label className="block text-gray-700 mb-1">Max Attendees</label>
           <input
             type="number"
@@ -269,7 +271,7 @@ function EditEvent() {
             className="w-full px-3 py-2 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             required
           />
-        </div>
+        </div> */}
 
         {/* Display error message if it exists */}
         {errorMessage && (

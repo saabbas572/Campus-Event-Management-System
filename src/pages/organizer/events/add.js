@@ -132,7 +132,7 @@ function AddEvent() {
 
       const data = await response.json(); // Extract backend response
       if (!response.ok) {
-        console.error("Error:", data);
+        // console.error("Error:", data);
         setErrorMessage(data.error || "Failed to create event");
         return;
       }

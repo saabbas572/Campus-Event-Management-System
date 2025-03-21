@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router"; // Import Next.js router
 import { AuthContext } from "../context/AuthContext";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function Events() {
   const { user } = useContext(AuthContext);
@@ -102,7 +104,7 @@ function Events() {
   // Function to handle event view
   const handleView = async (eventId) => {
     const eventData = await fetchEventDetails(eventId);
-    console.log(eventData);
+    
     if (eventData) {
       setSelectedEvent(eventData);
       setFeedbacks(eventData.feedbacks || []);
@@ -156,7 +158,7 @@ function Events() {
         prevEvents.filter((event) => event._id !== eventToDelete)
       );
       setIsConfirmModalOpen(false); // Close the confirmation modal
-      console.log("Event deleted successfully!");
+      toast.success("Event deleted successfully!");
     } catch (error) {
       console.error("Error deleting event:", error);
     }
@@ -181,6 +183,7 @@ function Events() {
 
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+        <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
       {/* Header with "Add Event" Button */}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl font-bold">Event Management</h1>
@@ -257,7 +260,7 @@ function Events() {
                         👁️
                       </button>
 
-                      {isPending || isUpcomingEvent ? (
+                      {isPending || isUpcomingEvent || event?.status==='approved' && !isPastEvent ? (
                         // If event is pending or ongoing, show edit and delete options
                         <>
                           <button

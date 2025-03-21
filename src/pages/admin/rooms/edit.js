@@ -25,6 +25,7 @@ function EditRoom() {
 
         if (!user?.token) {
           toast.error("No token found");
+          return;
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
@@ -35,7 +36,8 @@ function EditRoom() {
         });
 
         if (!response.ok) {
-          throw new Error("Failed to fetch room data");
+          toast.error("Failed to fetch room data");
+          return;
         }
 
         const data = await response.json();
@@ -65,7 +67,8 @@ function EditRoom() {
     try {
 
       if (!user?.token) {
-        throw new Error("No token found");
+        toast.error("No token found");
+        return;
       }
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/rooms/${roomId}`, {
