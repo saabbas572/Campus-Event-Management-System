@@ -101,7 +101,7 @@ export default function Navbar() {
         {user ? (
           <button
             onClick={handleLogout}
-            className="px-2 lg:px-4 py-1 lg:py-2 text-sm bg-red-500 text-white rounded"
+            className="px-2 lg:px-4 py-1 lg:py-2 text-sm bg-red-500 text-white rounded cursor-pointer"
           >
             Logout
           </button>

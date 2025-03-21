@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { AuthContext } from "../context/AuthContext";
+import { useRouter } from "next/router";
 
 export default function Register() {
+  const { login } = useContext(AuthContext);
+  const router = useRouter();
   const [role, setRole] = useState("student");
-
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -31,39 +34,54 @@ export default function Register() {
         department: formData.department,
       }),
     };
-    
+
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }
+      );
 
       const data = await response.json();
-      console.log("Response Data:", data?.data);
       const role = data?.data?.user?.role;
-      console.log("Role:", role);
-
 
       if (response.ok) {
         toast.success("Registration successful!");
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            user: data?.data,
-          })
-        );
-        setTimeout(() => {
-          window.location.href = "/";
-        }, 1000);
+        login(data?.data);
+        // localStorage.setItem(
+        //   "user",
+        //   JSON.stringify({
+        //     user: data?.data,
+        //   })
+        // );
+
+        const role = data?.data?.user?.role;
+
+        switch (role) {
+          case "organizer":
+            router.push("/organizer/events");
+            break;
+          case "student":
+            router.push("/");
+            break;
+          default:
+            toast.error("Invalid role. Please contact support.");
+            setLoading(false);
+            return;
+        }
+        // setTimeout(() => {
+        //   window.location.href = "/";
+        // }, 1000);
       } else {
         toast.error(data.message || "Registration failed!");
       }
     } catch (error) {
       console.error("Error registering:", error);
-      alert("An error occurred. Please try again.");
     }
   };
 

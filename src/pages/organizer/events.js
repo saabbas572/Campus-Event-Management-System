@@ -102,6 +102,7 @@ function Events() {
   // Function to handle event view
   const handleView = async (eventId) => {
     const eventData = await fetchEventDetails(eventId);
+    console.log(eventData);
     if (eventData) {
       setSelectedEvent(eventData);
       setFeedbacks(eventData.feedbacks || []);
@@ -303,7 +304,7 @@ function Events() {
       {/* Modal to view event details */}
       {isModalOpen && selectedEvent && (
         <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
-          <div className="bg-slate-100 p-6 rounded-lg w-96 shadow-2xl overflow-y-scroll">
+          <div className="bg-slate-100 p-6 rounded-lg min-w-96 shadow-2xl overflow-y-scroll">
             <h2 className="text-2xl font-bold mb-4">{selectedEvent.title}</h2>
             <div className="mb-2">
               <strong>Category:</strong> {selectedEvent.category}
@@ -320,7 +321,7 @@ function Events() {
               {new Date(selectedEvent.endDateTime).toLocaleString()}
             </div>
             <div className="mb-2">
-              <strong>Max Attendees:</strong> {selectedEvent.maxAttendees}
+              <strong>Total Attendees:</strong> {selectedEvent.attendeesCount}
             </div>
             <div className="mb-2">
               <strong>Status:</strong>{" "}
@@ -328,12 +329,39 @@ function Events() {
                 selectedEvent.status.slice(1)}
             </div>
 
-            <button
-              onClick={closeModal}
-              className="px-4 py-2 bg-gray-500 text-white rounded mt-4 hover:bg-gray-700"
-            >
-              Close
-            </button>
+            <h2 className="font-bold mb-1">Attendees List:</h2>
+            {selectedEvent?.attendees?.length > 0 ? (
+              <>
+                <table className="table w-full border-collapse border border-gray-100 rounded-md">
+                  {/* Table Head */}
+                  <thead>
+                    <tr>
+                      <th className="border p-2">Name</th>
+                      <th className="border p-2">Email</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedEvent?.attendees?.map((attendee) => (
+                      <tr key={attendee._id}>
+                        <td className="border p-2">{attendee.name}</td>
+                        <td className="border p-2">{attendee.email}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            ) : (
+              <p>No student has registered for this event yet.</p>
+            )}
+
+            <div className="flex justify-end">
+              <button
+                onClick={closeModal}
+                className="px-3 py-1.5 text-sm bg-gray-500 text-white rounded mt-4 hover:bg-gray-700"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -382,12 +410,14 @@ function Events() {
             ) : (
               <p>No feedback available.</p>
             )}
-            <button
-              onClick={closeFeedbackModal}
-              className="mt-2 px-2 py-1.5 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"
-            >
-              Close
-            </button>
+            <div className="flex justify-end">
+              <button
+                onClick={closeFeedbackModal}
+                className="mt-2 px-2 py-1.5 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

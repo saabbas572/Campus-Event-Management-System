@@ -1,6 +1,10 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../context/AuthContext";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function Users() {
+  const { user } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true); // To handle loading state
 
@@ -10,11 +14,8 @@ export default function Users() {
 
   // Fetch users from the backend with authentication token
   const fetchUsers = async () => {
-    const storedUser = localStorage.getItem("user");
-    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-    const token = parsedUser?.user?.token; // Get the token from localStorage
 
-    if (!token) {
+    if (!user?.token) {
       console.error("No token found");
       return;
     }
@@ -24,25 +25,26 @@ export default function Users() {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`, // Add token to headers for authorization
+          Authorization: `Bearer ${user?.token}`, // Add token to headers for authorization
         },
       });
 
       if (!response.ok) {
-        throw new Error("Failed to fetch users");
+        toast.error("Failed to fetch users");
       }
 
       const data = await response.json();
       setUsers(data?.data || []); // Assuming the response contains a 'users' array
       setLoading(false); // Stop loading after fetching data
     } catch (error) {
-      console.error("Error fetching users:", error);
+      // console.error("Error fetching users:", error);
       setLoading(false); // Stop loading in case of error
     }
   };
 
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-lg bg-gray-100">
+       <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
       {/* Header with Add Room Button */}
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-xl lg:text-2xl font-bold">User Management</h1>

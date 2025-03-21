@@ -1,10 +1,11 @@
-import button from "daisyui/components/button";
+import { AuthContext } from "@/pages/context/AuthContext";
 import { useRouter } from "next/router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useContext } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function AddEvent() {
+  const { user } = useContext(AuthContext);
   const router = useRouter();
   const [startDateTime, setStartDateTime] = useState("");
   const [endDateTime, setEndDateTime] = useState("");
@@ -19,13 +20,6 @@ function AddEvent() {
     roomId: "",
   });
   const [errorMessage, setErrorMessage] = useState("");
-  const tokenRef = useRef(null);
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-    tokenRef.current = parsedUser?.user?.token;
-  }, []);
 
   useEffect(() => {
     const fetchRooms = async () => {
@@ -34,9 +28,9 @@ function AddEvent() {
       setFetchingRooms(true);
       setRooms([]); // Reset rooms while fetching
       try {
-        if (!tokenRef.current) {
-          setErrorMessage("No token found. Please login first.");
-        return;
+        if (!user?.token) {
+          setErrorMessage("No token found.");
+          return;
         }
 
         // Format the start and end date-times manually
@@ -49,20 +43,19 @@ function AddEvent() {
         const formattedEndDateTime = formatDateTime(endDateTime);
 
         const url = `${process.env.NEXT_PUBLIC_API_URL}/api/organizer/rooms/available?start=${formattedStartDateTime}&end=${formattedEndDateTime}`;
-        console.log("Fetching rooms with URL:", url);
 
         const response = await fetch(url, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${tokenRef.current}`,
+            Authorization: `Bearer ${user?.token}`,
           },
         });
 
         if (!response.ok) {
           const errorResult = await response.json();
-        setErrorMessage(errorResult?.message || "Failed to fetch rooms");
-        return;
+          setErrorMessage(errorResult?.message || "Failed to fetch rooms");
+          return;
         }
 
         const data = await response.json();
@@ -89,7 +82,7 @@ function AddEvent() {
     setErrorMessage(""); // Reset error message before submitting
 
     try {
-      if (!tokenRef.current) {
+      if (!user?.token) {
         setErrorMessage("No token found");
         return;
       }
@@ -131,7 +124,7 @@ function AddEvent() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${tokenRef.current}`,
+            Authorization: `Bearer ${user?.token}`,
           },
           body: JSON.stringify(formattedEventData),
         }
@@ -144,9 +137,10 @@ function AddEvent() {
         return;
       }
 
-      console.log("Event created successfully:", data);
       toast.success("Event added successfully!");
-      router.push("/organizer/events");
+      setTimeout(() => {
+        router.push("/organizer/events");
+      }, 1000);
     } catch (error) {
       setErrorMessage(error.message); // Set the error message from the catch block
       toast.error("Error adding event. Please try again.");

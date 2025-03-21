@@ -1,27 +1,24 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useContext } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import { useRouter } from "next/router";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { AuthContext } from "../context/AuthContext";
 // import styles from "./Events.module.css";
 
 function Events() {
+  const { user } = useContext(AuthContext);
   const router = useRouter();
   const [events, setEvents] = useState([]);
   const [calendarRange, setCalendarRange] = useState({ start: "", end: "" });
-  const [token, setToken] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const [registeredAt, setRegisteredAt] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-    setToken(parsedUser?.user?.token || null);
-  }, []);
 
   // Function to get the first & last day of the month in YYYY-MM-DD format
   const getMonthRange = (date) => {
@@ -41,11 +38,10 @@ function Events() {
   // Fetch events based on the selected month
   const fetchEvents = useCallback(
     async (start, end) => {
-      if (!token) {
+      if (!user?.token) {
         // console.error("No token found! Make sure the user is logged in.");
         return;
       }
-
       setErrorMessage(null);
 
       try {
@@ -55,14 +51,17 @@ function Events() {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`, // Attach token
+              Authorization: `Bearer ${user?.token}`, // Attach token
             },
           }
         );
 
         if (!response.ok) {
           const errorResult = await response.json();
-          setErrorMessage(errorResult?.message || "Failed to fetch events. Please try again later.");
+          setErrorMessage(
+            errorResult?.message ||
+              "Failed to fetch events. Please try again later."
+          );
           return;
         }
         const result = await response.json();
@@ -78,10 +77,12 @@ function Events() {
 
         setEvents(formattedEvents);
       } catch (error) {
-        setErrorMessage("An error occurred while fetching events. Please try again.");
+        setErrorMessage(
+          "An error occurred while fetching events. Please try again."
+        );
       }
     },
-    [token]
+    [user?.token]
   );
 
   // Load events on initial render
@@ -112,19 +113,26 @@ function Events() {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${user?.token}`,
           },
         }
       );
 
       if (!response.ok) {
         const errorResult = await response.json();
-        setErrorMessage(errorResult?.message || "Failed to register for event. Please try again later.");
+        setErrorMessage(
+          errorResult?.message ||
+            "Failed to register for event. Please try again later."
+        );
         return;
       }
 
       const result = await response.json();
-      router.push('/student/my/events')
+      toast.success("Event registered successfully");
+      setTimeout(() => {
+        router.push("/student/my/events");
+      }, 1000);
+
       setRegisteredAt(result.data.registeredAt);
     } catch (error) {
       console.error("Error registering for event:", error);
@@ -137,7 +145,7 @@ function Events() {
   const handleEventClick = async (clickInfo) => {
     const eventId = clickInfo.event.id;
     setIsModalOpen(true);
-    setErrorMessage(null); 
+    setErrorMessage(null);
 
     try {
       const response = await fetch(
@@ -146,14 +154,17 @@ function Events() {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${user?.token}`,
           },
         }
       );
 
       if (!response.ok) {
-         const errorResult = await response.json();
-        setErrorMessage(errorResult?.message || "Failed to fetch event details. Please try again later.");
+        const errorResult = await response.json();
+        setErrorMessage(
+          errorResult?.message ||
+            "Failed to fetch event details. Please try again later."
+        );
         return;
       }
 
@@ -179,8 +190,9 @@ function Events() {
 
   return (
     <div className="my-8 mx-0 lg:mx-2">
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
       <h1 className="text-3xl font-bold text-center mb-6">Event Calendar</h1>
-      <div className="bg-white p-4 shadow-md rounded-md">
+      <div className="bg-white p-4 shadow-md rounded-md cursor-pointer">
         <FullCalendar
           plugins={[dayGridPlugin, interactionPlugin]}
           initialView="dayGridMonth"
@@ -192,13 +204,13 @@ function Events() {
         />
       </div>
 
-       {/* Error Message */}
-       {errorMessage && (
+      {/* Error Message */}
+      {errorMessage && (
         <div className="text-red-600 text-center mt-4">
           <p>{errorMessage}</p>
         </div>
       )}
-      
+
       {/* Modal for Event Details */}
       {isModalOpen && selectedEvent && (
         <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50 z-50">
@@ -230,21 +242,20 @@ function Events() {
             </p>
 
             <div className="flex w-full justify-between items-center">
-            {selectedEvent.registeredAt ? (
-              <p className="text-green-600 mt-2">
-                ✅ Registered on {new Date(registeredAt).toLocaleString()}
-              </p>
-            ) : (
-              <button
-                onClick={handleRegister}
-                className="mt-4 text-sm bg-[#8A2433] text-white px-2 py-1.5 rounded-md"
-                disabled={isRegistering || selectedEvent.spaceLeft==0}
-              >
-                {isRegistering ? "Registering..." : "Register"}
-              </button>
-            )}
+              {selectedEvent.registeredAt ? (
+                <p className="text-green-600 mt-2">
+                  ✅ Registered on {new Date(registeredAt).toLocaleString()}
+                </p>
+              ) : (
+                <button
+                  onClick={handleRegister}
+                  className="mt-4 text-sm bg-[#8A2433] text-white px-2 py-1.5 rounded-md"
+                  disabled={isRegistering || selectedEvent.spaceLeft == 0}
+                >
+                  {isRegistering ? "Registering..." : "Register"}
+                </button>
+              )}
 
-           
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="mt-4 px-2 py-1.5 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"

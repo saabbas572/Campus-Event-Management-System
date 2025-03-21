@@ -1,14 +1,15 @@
+import { AuthContext } from "@/pages/context/AuthContext";
 import { useRouter } from "next/router";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useContext } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function EditEvent() {
+  const { user } = useContext(AuthContext);
   const router = useRouter();
   const { id } = router.query; // Get event ID from URL
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true); // State to track data loading
-  const tokenRef = useRef(null);
   const [errorMessage, setErrorMessage] = useState("");
 
   const [eventData, setEventData] = useState({
@@ -23,19 +24,13 @@ function EditEvent() {
   const [originalEventData, setOriginalEventData] = useState({});
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-    tokenRef.current = parsedUser?.user?.token;
-  }, []);
-
-  useEffect(() => {
     if (!id) return; // Only fetch if event ID exists
 
     const fetchEventDetails = async () => {
       setFetching(true);
       try {
-        if (!tokenRef.current) {
-          setErrorMessage("No token found. Please login first.");
+        if (!user?.token) {
+          setErrorMessage("No token found.");
         return;
         }
 
@@ -45,7 +40,7 @@ function EditEvent() {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${tokenRef.current}`,
+              Authorization: `Bearer ${user?.token}`,
             },
           }
         );
@@ -58,7 +53,6 @@ function EditEvent() {
 
         const data = await response.json();
 
-        console.log(data?.data);
         // Ensure fields are updated only after fetch is complete
         const event = data?.data; // Adjust for nested structure
 
@@ -117,7 +111,7 @@ function EditEvent() {
     setErrorMessage(""); // Clear previous error message
 
     try {
-      if (!tokenRef.current) {
+      if (!user?.token) {
         // throw new Error("No token found");
         return;
       }
@@ -147,13 +141,11 @@ function EditEvent() {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${tokenRef.current}`,
+            Authorization: `Bearer ${user?.token}`,
           },
           body: JSON.stringify(updatedFields),
         }
       );
-
-      console.log(response)
 
       if (!response.ok) {
         const errorData = await response.json(); // Get error details from response
@@ -163,9 +155,11 @@ function EditEvent() {
       }
 
       toast.success("Event updated successfully!");
-      router.push("/organizer/events"); // Redirect after update
+      
+      setTimeout(() => {
+        router.push("/organizer/events");
+      }, 1000);
     } catch (error) {
-      console.error("Error updating event:", error);
       toast.error(error.message || "Failed to update event.");
     } finally {
       setLoading(false);
@@ -173,7 +167,7 @@ function EditEvent() {
   };
 
   if (fetching) {
-    return <p className="text-center">Loading event details...</p>;
+    return <p className="text-center text-[#8A2433]"><span className="loading loading-dots loading-xl"></span></p>;
   }
 
   return (

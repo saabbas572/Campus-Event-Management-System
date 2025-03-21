@@ -1,4 +1,6 @@
 import { AuthContext } from "@/pages/context/AuthContext";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { useEffect, useState, useContext } from "react";
 
 export default function StudentEvents() {
@@ -25,6 +27,9 @@ export default function StudentEvents() {
   const [feedbackData, setFeedbackData] = useState([]);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [feedback, setFeedback] = useState(false);
+
+  const [eventToCancel, setEventToCancel] = useState(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const fetchEvents = async () => {
     if (!user) {
@@ -80,7 +85,7 @@ export default function StudentEvents() {
     setFeedbackData([]);
 
     try {
-      const token = user.token;
+      const token = user?.token;
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/student/events/${event._id}`,
         {
@@ -121,7 +126,7 @@ export default function StudentEvents() {
     }
 
     try {
-      const token = user.token;
+      const token = user?.token;
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL}/api/student/events/feedback`,
         {
@@ -139,7 +144,7 @@ export default function StudentEvents() {
       );
 
       const data = await response.json();
-      console.log(data);
+
       if (response.ok) {
         setFeedbackSuccess("Feedback submitted successfully!");
         setRating(5);
@@ -148,8 +153,6 @@ export default function StudentEvents() {
         // Refetch feedback immediately after submission
         openViewFeedbackModal(feedbackEvent);
 
-        // Hide the feedback input form after submission
-        setFeedback(false);
       } else {
         setFeedbackSuccess(data.message || "Failed to submit feedback.");
       }
@@ -158,8 +161,51 @@ export default function StudentEvents() {
     }
   };
 
+  // Event cancellation
+  const cancelEvent = async () => {
+    if (!user || !eventToCancel) {
+      setError("User not authenticated or invalid event.");
+      return;
+    }
+
+    try {
+      const token = user.token;
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/student/events/${eventToCancel._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setEvents(events.filter((event) => event._id !== eventToCancel._id));
+        toast.success("Event canceled successfully!");
+      } else {
+        toast.error(data.message || "Failed to cancel the event.");
+      }
+    } catch (error) {
+      toast.error("An error occurred while canceling the event.");
+    } finally {
+      setShowConfirmModal(false);
+      setEventToCancel(null);
+    }
+  };
+
+  const confirmCancelEvent = (event) => {
+    setError(null)
+    setEventToCancel(event);
+    setShowConfirmModal(true);
+  };
+
   return (
     <div className="mx-auto my-6 lg:my-10 min-w-11/12 md:min-w-6/12 lg:min-w-4/12 p-4 lg:p-6 shadow-md rounded-md bg-gray-100">
+        <ToastContainer position="top-right" autoClose={3000} hideProgressBar />
       {/* Header with "Add Event" Button */}
       <div className="flex justify-between items-center mb-2">
         {/* <h1 className="text-xl font-bold">Event Management</h1> */}
@@ -240,7 +286,12 @@ export default function StudentEvents() {
                           </button>
                         </>
                       ) : (
-                        <span className="text-gray-400">Ongoing</span>
+                        <button
+                          onClick={() => confirmCancelEvent(event)}
+                          className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-700"
+                        >
+                          Cancel
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -255,7 +306,7 @@ export default function StudentEvents() {
         )}
       </div>
 
-{/* view feedback modal */}
+      {/* view feedback modal */}
       {viewFeedbackEvent && (
         <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50">
           <div className="bg-white p-6 rounded-md shadow-lg w-96 max-h-screen overflow-auto">
@@ -339,9 +390,38 @@ export default function StudentEvents() {
             <div className="mt-2 flex justify-end">
               <button
                 onClick={() => setViewFeedbackEvent(null)}
-                className="px-2 py-1 bg-gray-500 text-white rounded hover:bg-gray-700"
+                className="px-2 py-1 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showConfirmModal && (
+        <div className="fixed inset-0 flex items-center justify-center backdrop-blur-xs bg-opacity-50">
+          <div className="bg-white p-6 rounded-md shadow-lg w-96">
+            <h2 className="text-lg font-bold mb-4 text-red-600">
+              Confirm Cancellation
+            </h2>
+            <p>
+              Are you sure you want to cancel the event{" "}
+              <strong>{eventToCancel?.title}</strong>?
+            </p>
+
+            <div className="mt-4 flex justify-end space-x-2">
+              <button
+                onClick={() => setShowConfirmModal(false)}
+                className="px-4 py-1 text-sm bg-gray-500 text-white rounded hover:bg-gray-700"
+              >
+                No
+              </button>
+              <button
+                onClick={cancelEvent}
+                className="px-4 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-800"
+              >
+                Yes
               </button>
             </div>
           </div>
