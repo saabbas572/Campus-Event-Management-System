@@ -89,8 +89,8 @@ async function handler(req, res) {
         const updateData = { ...otherData, status: 'pending' };
 
         if (otherData.maxAttendees || otherData.room) {
-          otherData.maxAttendees = undefined;
-          otherData.room = undefined;
+          updateData.maxAttendees = undefined; // unset maxAttendees as it's not allowed to be changed
+          updateData.room = undefined; // unset room as it's not allowed to be changed
         }
 
         // If time fields are provided, process time update logic
