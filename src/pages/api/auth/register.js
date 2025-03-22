@@ -22,6 +22,11 @@ export default async function handler(req, res) {
                 .json({ success: false, message: 'Missing required fields' });
         }
 
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@mun\.ca$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ success: false, message: 'Invalid email domain, must be @mun.ca' });
+        }
+
         // Check if user already exists
         const existingUser = await User.findOne({ email });
         if (existingUser) {
