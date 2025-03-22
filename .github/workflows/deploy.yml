@@ -1,8 +1,7 @@
 name: Build and Push Docker Image
 
 on:
-  repository_dispatch:
-    types: [trigger-build]
+  workflow_dispatch:
 
 jobs:
   build:
