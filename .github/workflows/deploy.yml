@@ -27,3 +27,17 @@ jobs:
       # Push the Docker image to Docker Hub
       - name: Push Docker image
         run: docker push ghcr.io/eretic431/web
+
+      # SSH to remote host and execute commands
+      - name: SSH to remote host and execute commands
+        uses: appleboy/ssh-action@v0.1.0
+        with:
+         host: 94.26.236.221  # IP or hostname of the remote host
+         username: root  # SSH username
+         key: ${{ secrets.SSH_KEY }}  # SSH private key (use GitHub Secrets)
+         port: 22  # Default SSH port, adjust if needed
+         script: |
+           echo "Running commands on remote host"
+           # Example command to run after SSH
+           docker compose pull
+           docker compose up -d
