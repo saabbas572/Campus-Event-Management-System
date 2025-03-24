@@ -4,7 +4,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function Events() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,6 +16,7 @@ function Events() {
 
   const fetchEvents = async () => {
     if (!user?.token) {
+      logout();
       console.error("No token found");
       return;
     }
@@ -49,6 +50,7 @@ function Events() {
 
   const handleStatusChange = async (eventId, newStatus) => {
     if (!user?.token) {
+      logout();
       // console.error("No token found");
       return;
     }

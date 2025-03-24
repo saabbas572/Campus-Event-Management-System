@@ -5,7 +5,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function RoomsPage() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false); // Modal visibility state
@@ -18,7 +18,8 @@ function RoomsPage() {
       try {
 
         if (!user?.token) {
-          toast.error("No token found");
+          logout();
+          // toast.error("No token found");
           return;
         }
 
@@ -62,7 +63,9 @@ function RoomsPage() {
     try {
 
       if (!user?.token) {
-        toast.error("No token found");
+        // toast.error("No token found");
+        logout();
+        return;
       }
 
       const response = await fetch(

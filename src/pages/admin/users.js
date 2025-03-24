@@ -4,7 +4,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Users() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true); // To handle loading state
 
@@ -17,6 +17,7 @@ export default function Users() {
 
     if (!user?.token) {
       console.error("No token found");
+      logout();
       return;
     }
     
