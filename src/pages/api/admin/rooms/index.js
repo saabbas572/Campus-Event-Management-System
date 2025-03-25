@@ -2,6 +2,7 @@
 import dbConnect from '../../../../lib/dbConnect';
 import Room from '../../../../models/Room';
 import { authenticate, authorizeRole } from '../../../../middleware/auth';
+import RoomBooking from '@/models/RoomBooking';
 
 async function handler(req, res) {
     const { method, body } = req;
