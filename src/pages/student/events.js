@@ -126,8 +126,8 @@ function Events() {
 
        // Prevent overflow of event text inside the calendar cells
     document.querySelectorAll(".fc-daygrid-day-events").forEach((el) => {
-      el.style.overflow = "hidden";
-      el.style.textOverflow = "ellipsis";
+      // el.style.overflow = "hidden";
+      // el.style.textOverflow = "ellipsis";
       el.style.whiteSpace = "nowrap";
       el.style.textAlign="left"
     });

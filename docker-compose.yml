@@ -21,3 +21,11 @@ services:
       - ./data:/data/db
     ports:
       - "27017:27017"
+  curl-cron:
+    image: alpine:latest
+    container_name: curl-cron-service
+    volumes:
+      - ./crontab:/etc/crontabs/root:ro
+    environment:
+      - CRON_TZ=UTC
+    command: sh -c "apk update && apk add --no-cache curl && mkdir -p /var/log/curl-cron && crond -f -l 8"
