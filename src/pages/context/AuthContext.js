@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import { useRouter } from "next/router";
+import { toast } from "react-toastify";
 
 export const AuthContext = createContext(null);
 
@@ -8,6 +9,8 @@ export default function AuthProvider({ children }) {
     const [token, setToken] = useState(null);
     const [loading, setLoading] = useState(true); // ✅ Add loading state
     const router = useRouter();
+
+    let isLoggingOut = false; // ✅ Global flag to prevent multiple logouts
   
     // Load user from localStorage on component mount
     useEffect(() => {
@@ -29,24 +32,33 @@ export default function AuthProvider({ children }) {
     const login = (userData) => {
       localStorage.setItem("user", JSON.stringify({ user: userData }));
       setUser(userData);
+      setToken(userData?.token);
     };
   
     const logout = () => {
       localStorage.removeItem("user");
       setUser(null);
+      setToken(null);
       router.push("/auth/login");
     };
   
-  const getToken = () => {
-    setToken(user?.token)
-  };
+    const handleLogout = () => {
+      if (!isLoggingOut) {
+        isLoggingOut = true;
+        toast.error("Session expired. Logging out...");
+        setTimeout(() => {
+          logout();
+          isLoggingOut = false;
+        }, 1000);
+      }
+    };
 
   if (loading) {
     return <div className="h-screen flex items-center justify-center">Loading...</div>; // ✅ Prevents flickering
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout,token }}>
+    <AuthContext.Provider value={{ user, token, login, logout, handleLogout }}>
       {children}
     </AuthContext.Provider>
   );
