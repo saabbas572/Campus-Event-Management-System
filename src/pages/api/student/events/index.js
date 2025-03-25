@@ -82,7 +82,7 @@ async function handler(req, res) {
             const eventsData = await Event.find({
                 status: 'approved',
                 ...dateFilter,
-                startDateTime: { $gte: new Date() } // Filter out events that have already started or ended
+                endDateTime: { $gte: new Date() } // Filter out events that have already ended
             });
 
             availableEvents = eventsData.map(event => ({
