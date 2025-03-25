@@ -20,6 +20,7 @@ export default async function handler(req, res) {
 
         // Find events that are starting between now and the next 24 hours
         const upcomingEvents = await Event.find({
+            status: 'approved',
             startDateTime: { $gte: now, $lte: next24Hours }
         });
 
@@ -47,6 +48,10 @@ export default async function handler(req, res) {
                     console.error(`Error sending email to ${student.email} for event "${event.title}":`, emailError);
                 }
             }
+        }
+
+        if (upcomingEvents.length === 0) {
+            return res.status(200).json({ message: 'No upcoming events found.' });
         }
 
         res.status(200).json({ message: 'Reminder emails sent successfully.' });
