@@ -1,0 +1,3 @@
+# /etc/crontabs/root
+# Run curl every 12 hours at minute 0
+0 */12 * * * curl -s 'http://94.26.236.221/api/sendUpcomingEventReminders?token=secret' > /var/log/curl-cron/curl.log 2>&1
