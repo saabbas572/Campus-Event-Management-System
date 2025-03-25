@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function Events() {
-  const { user,logout } = useContext(AuthContext);
+  const { user,handleLogout } = useContext(AuthContext);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null); // State for selected event
@@ -28,7 +28,7 @@ function Events() {
 
         if (!user?.token) {
           // setErrorMessage("No token found.");
-          logout();
+          handleLogout();
           return;
         }
 
@@ -42,6 +42,11 @@ function Events() {
             },
           }
         );
+
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
 
         if (!response.ok) {
           const errorResult = await response.json();
@@ -71,7 +76,7 @@ function Events() {
 
       if (!user?.token) {
         // setErrorMessage("No token found.");
-        logout();
+        handleLogout();
         return null;
       }
 
@@ -85,6 +90,11 @@ function Events() {
           },
         }
       );
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         const errorResult = await response.json();
@@ -135,7 +145,7 @@ function Events() {
     try {
       if (!user?.token) {
         // setErrorMessage("No token found. Please login first.");
-        logout();
+        handleLogout();
         return;
       }
 
@@ -149,6 +159,11 @@ function Events() {
           },
         }
       );
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         const errorResult = await response.json();

@@ -4,7 +4,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Users() {
-  const { user,logout } = useContext(AuthContext);
+  const { user,handleLogout } = useContext(AuthContext);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true); // To handle loading state
 
@@ -16,8 +16,8 @@ export default function Users() {
   const fetchUsers = async () => {
 
     if (!user?.token) {
-      console.error("No token found");
-      logout();
+      // console.error("No token found");
+      handleLogout();
       return;
     }
     
@@ -29,6 +29,11 @@ export default function Users() {
           Authorization: `Bearer ${user?.token}`, // Add token to headers for authorization
         },
       });
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         toast.error("Failed to fetch users");

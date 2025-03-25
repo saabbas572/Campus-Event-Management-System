@@ -1,15 +1,17 @@
 import { useState, useEffect, useCallback, useContext } from "react";
-import FullCalendar from "@fullcalendar/react";
+import dynamic from "next/dynamic";
+// ✅ Dynamically import FullCalendar to prevent SSR issues
+const FullCalendar = dynamic(() => import("@fullcalendar/react"), { ssr: false });
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import { useRouter } from "next/router";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthContext } from "../context/AuthContext";
-// import styles from "./Events.module.css";
+import styles from "./Events.module.css";
 
 function Events() {
-  const { user,logout } = useContext(AuthContext);
+  const { user, handleLogout } = useContext(AuthContext);
   const router = useRouter();
   const [events, setEvents] = useState([]);
   const [calendarRange, setCalendarRange] = useState({ start: "", end: "" });
@@ -40,7 +42,7 @@ function Events() {
     async (start, end) => {
       if (!user?.token) {
         // console.error("No token found! Make sure the user is logged in.");
-        logout();
+        handleLogout();
         return;
       }
       setErrorMessage(null);
@@ -57,8 +59,14 @@ function Events() {
           }
         );
 
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
+
         if (!response.ok) {
           const errorResult = await response.json();
+          console.log(errorResult);
           setErrorMessage(
             errorResult?.message ||
               "Failed to fetch events. Please try again later."
@@ -83,7 +91,7 @@ function Events() {
         );
       }
     },
-    [user?.token]
+    [user?.token, handleLogout]
   );
 
   // Load events on initial render
@@ -96,25 +104,37 @@ function Events() {
   // ✅ Use useEffect to apply highlighting after events are updated
   useEffect(() => {
     if (events.length === 0) return;
-  
+
     // Function to highlight dates after events load
     const highlightDates = () => {
       document.querySelectorAll(".fc-daygrid-day").forEach((cell) => {
         const dateStr = cell.getAttribute("data-date");
-        const hasEvent = events.some((event) => event.start.split("T")[0] === dateStr);
-  
+        const hasEvent = events.some(
+          (event) => event.start.split("T")[0] === dateStr
+        );
+
         if (hasEvent) {
           cell.style.backgroundColor = "rgba(255, 159, 137, 0.6)"; // Light orange
           cell.style.borderRadius = "6px";
+          cell.style.fontWeight = "bold";
+        cell.style.textAlign = "center";
+        cell.style.transition = "background-color 0.3s ease";
         } else {
           cell.style.backgroundColor = ""; // Reset if no event
         }
       });
+
+       // Prevent overflow of event text inside the calendar cells
+    document.querySelectorAll(".fc-daygrid-day-events").forEach((el) => {
+      el.style.overflow = "hidden";
+      el.style.textOverflow = "ellipsis";
+      el.style.whiteSpace = "nowrap";
+      el.style.textAlign="left"
+    });
     };
-  
+
     highlightDates(); // Call the function after events update
   }, [events]); // Runs every time events change
-  
 
   // Handle when the user navigates between months
   // const handleDateSet = (dateInfo) => {
@@ -129,11 +149,13 @@ function Events() {
     const end = dateInfo.endStr;
     setCalendarRange({ start, end });
     fetchEvents(start, end);
-  
+
     setTimeout(() => {
       document.querySelectorAll(".fc-daygrid-day").forEach((cell) => {
         const dateStr = cell.getAttribute("data-date");
-        const hasEvent = events.some((event) => event.start.split("T")[0] === dateStr);
+        const hasEvent = events.some(
+          (event) => event.start.split("T")[0] === dateStr
+        );
         if (hasEvent) {
           cell.style.backgroundColor = "rgba(255, 159, 137, 0.6)"; // Light orange
           cell.style.borderRadius = "6px";
@@ -159,6 +181,11 @@ function Events() {
           },
         }
       );
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         const errorResult = await response.json();
@@ -201,6 +228,11 @@ function Events() {
         }
       );
 
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+
       if (!response.ok) {
         const errorResult = await response.json();
         setErrorMessage(
@@ -219,15 +251,21 @@ function Events() {
 
   // ✅ Highlight event dates using FullCalendar's `dayCellDidMount`
   const highlightEventDates = (info) => {
-    const dateStr = info.date.toISOString().split("T")[0];
-    const hasEvent = events.some(
-      (event) => event.start.split("T")[0] === dateStr
-    );
+      const dateStr = info.date.toISOString().split("T")[0];
+      const hasEvent = events.some(event => event.start.split("T")[0] === dateStr);
+    
+      if (hasEvent) {
+        info.el.classList.add(styles.hasEvent); // ✅ Add CSS Module class dynamically
+      }
+  
+    // const hasEvent = events.some(
+    //   (event) => event.start.split("T")[0] === dateStr
+    // );
 
-    if (hasEvent) {
-      info.el.style.backgroundColor = "rgba(255, 159, 137, 0.6)"; // Light orange
-      info.el.style.borderRadius = "6px";
-    }
+    // if (hasEvent) {
+    //   info.el.style.backgroundColor = "rgba(255, 159, 137, 0.6)"; // Light orange
+    //   info.el.style.borderRadius = "6px";
+    // }
   };
 
   return (
@@ -240,9 +278,11 @@ function Events() {
           initialView="dayGridMonth"
           events={events}
           height="auto"
-          datesSet={handleDateSet} // Triggers when month changes
+          // datesSet={handleDateSet} 
+          datesSet={({ startStr, endStr }) => fetchEvents(startStr, endStr)}
           dayCellDidMount={highlightEventDates} // ✅ Highlight event dates
           eventClick={handleEventClick}
+          // eventClick={(clickInfo) => setSelectedEvent(clickInfo.event)}
         />
       </div>
 

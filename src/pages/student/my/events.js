@@ -4,7 +4,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { useEffect, useState, useContext } from "react";
 
 export default function StudentEvents() {
-  const { user } = useContext(AuthContext); // Get user from AuthContext
+  const { user, handleLogout } = useContext(AuthContext); // Get user from AuthContext
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +33,8 @@ export default function StudentEvents() {
 
   const fetchEvents = async () => {
     if (!user) {
-      setError("User not authenticated");
+      // setError("User not authenticated");
+      handleLogout();
       return;
     }
 
@@ -55,6 +56,11 @@ export default function StudentEvents() {
 
       const data = await response.json();
       // console.log(data);
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (response.ok && data.success) {
         setEvents(data.data);
@@ -98,6 +104,11 @@ export default function StudentEvents() {
       );
 
       const data = await response.json();
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (response.ok) {
         setFeedbackData(data?.data?.feedbacks || []); // Ensure we store the feedbacks array
@@ -145,6 +156,11 @@ export default function StudentEvents() {
 
       const data = await response.json();
 
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+
       if (response.ok) {
         setFeedbackSuccess("Feedback submitted successfully!");
         setRating(5);
@@ -182,6 +198,11 @@ export default function StudentEvents() {
       );
 
       const data = await response.json();
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (response.ok) {
         setEvents(events.filter((event) => event._id !== eventToCancel._id));

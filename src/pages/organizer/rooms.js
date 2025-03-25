@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 function Rooms() {
+  const { user,handleLogout } = useContext(AuthContext);
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -30,6 +32,11 @@ function Rooms() {
             },
           }
         );
+
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
 
         if (!response.ok) {
           const errorResult = await response.json();

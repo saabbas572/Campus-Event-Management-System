@@ -4,7 +4,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function Events() {
-  const { user,logout } = useContext(AuthContext);
+  const { user,handleLogout } = useContext(AuthContext);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,7 +16,7 @@ function Events() {
 
   const fetchEvents = async () => {
     if (!user?.token) {
-      logout();
+      handleLogout();
       console.error("No token found");
       return;
     }
@@ -34,6 +34,11 @@ function Events() {
         }
       );
 
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+
       if (!response.ok) {
         const errorResult = await response.json();
         toast.error(errorResult?.message || "Failed to fetch events");
@@ -50,7 +55,7 @@ function Events() {
 
   const handleStatusChange = async (eventId, newStatus) => {
     if (!user?.token) {
-      logout();
+      handleLogout();
       // console.error("No token found");
       return;
     }
@@ -67,6 +72,11 @@ function Events() {
           body: JSON.stringify({ status: newStatus }),
         }
       );
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         const errorResult = await response.json();

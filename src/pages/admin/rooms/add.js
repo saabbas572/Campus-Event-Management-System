@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { AuthContext } from "@/pages/context/AuthContext";
 
 function AddRoom() {
-  const { user,logout } = useContext(AuthContext);
+  const { user,handleLogout } = useContext(AuthContext);
   const [roomName, setRoomName] = useState("");
   const [address, setAddress] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -25,7 +25,7 @@ function AddRoom() {
 
       if (!user?.token) {
         // toast.error("No token found");
-        logout();
+        handleLogout();
         return;
       }
 
@@ -41,6 +41,11 @@ function AddRoom() {
           capacity: Number(capacity), // Ensure it's a number
         }),
       });
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         toast.error("Failed to add room");

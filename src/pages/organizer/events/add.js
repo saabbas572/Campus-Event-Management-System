@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function AddEvent() {
-  const { user,logout } = useContext(AuthContext);
+  const { user,handleLogout } = useContext(AuthContext);
   const router = useRouter();
   const [startDateTime, setStartDateTime] = useState("");
   const [endDateTime, setEndDateTime] = useState("");
@@ -30,7 +30,7 @@ function AddEvent() {
       try {
         if (!user?.token) {
           // setErrorMessage("No token found.");
-          logout();
+          handleLogout();
           return;
         }
 
@@ -52,6 +52,11 @@ function AddEvent() {
             Authorization: `Bearer ${user?.token}`,
           },
         });
+
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
 
         if (!response.ok) {
           const errorResult = await response.json();
@@ -85,7 +90,7 @@ function AddEvent() {
     try {
       if (!user?.token) {
         // setErrorMessage("No token found");
-        logout();
+        handleLogout();
         return;
       }
 
@@ -133,6 +138,12 @@ function AddEvent() {
       );
 
       const data = await response.json(); // Extract backend response
+      
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+
       if (!response.ok) {
         // console.error("Error:", data);
         setErrorMessage(data.error || "Failed to create event");

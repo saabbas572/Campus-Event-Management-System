@@ -6,7 +6,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { AuthContext } from "@/pages/context/AuthContext";
 
 function EditRoom() {
-    const { user,logout } = useContext(AuthContext);
+    const { user,handleLogout } = useContext(AuthContext);
   const [roomName, setRoomName] = useState("");
   const [address, setAddress] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -25,7 +25,7 @@ function EditRoom() {
 
         if (!user?.token) {
           // toast.error("No token found");
-          logout();
+          handleLogout();
           return;
         }
 
@@ -35,6 +35,11 @@ function EditRoom() {
             Authorization: `Bearer ${user?.token}`,
           },
         });
+
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
 
         if (!response.ok) {
           toast.error("Failed to fetch room data");
@@ -69,7 +74,7 @@ function EditRoom() {
 
       if (!user?.token) {
         // toast.error("No token found");
-        logout();
+        handleLogout();
         return;
       }
 
@@ -85,6 +90,11 @@ function EditRoom() {
           capacity: Number(capacity),
         }),
       });
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
 
       if (!response.ok) {
         toast.error("Failed to update room");

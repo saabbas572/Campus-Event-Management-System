@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function EditEvent() {
-  const { user,logout } = useContext(AuthContext);
+  const { user,handleLogout } = useContext(AuthContext);
   const router = useRouter();
   const { id } = router.query; // Get event ID from URL
   const [loading, setLoading] = useState(false);
@@ -31,7 +31,7 @@ function EditEvent() {
       try {
         if (!user?.token) {
           // setErrorMessage("No token found.");
-          logout();
+          handleLogout();
           return;
         }
 
@@ -45,6 +45,11 @@ function EditEvent() {
             },
           }
         );
+
+        if (response.status === 401) {
+          handleLogout();
+          return;
+        }
 
         if (!response.ok) {
           const errorResult = await response.json();
@@ -114,7 +119,7 @@ function EditEvent() {
     try {
       if (!user?.token) {
         // throw new Error("No token found");
-        logout();
+        handleLogout();
         return;
       }
 
@@ -147,6 +152,11 @@ function EditEvent() {
         }
       );
 
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+      
       if (!response.ok) {
         const errorData = await response.json(); // Get error details from response
         setErrorMessage(errorData.error || "Failed to update event");
