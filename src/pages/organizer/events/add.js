@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function AddEvent() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const router = useRouter();
   const [startDateTime, setStartDateTime] = useState("");
   const [endDateTime, setEndDateTime] = useState("");
@@ -29,7 +29,8 @@ function AddEvent() {
       setRooms([]); // Reset rooms while fetching
       try {
         if (!user?.token) {
-          setErrorMessage("No token found.");
+          // setErrorMessage("No token found.");
+          logout();
           return;
         }
 
@@ -83,7 +84,8 @@ function AddEvent() {
 
     try {
       if (!user?.token) {
-        setErrorMessage("No token found");
+        // setErrorMessage("No token found");
+        logout();
         return;
       }
 

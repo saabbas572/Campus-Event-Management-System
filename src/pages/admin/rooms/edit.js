@@ -6,7 +6,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { AuthContext } from "@/pages/context/AuthContext";
 
 function EditRoom() {
-    const { user } = useContext(AuthContext);
+    const { user,logout } = useContext(AuthContext);
   const [roomName, setRoomName] = useState("");
   const [address, setAddress] = useState("");
   const [capacity, setCapacity] = useState("");
@@ -24,7 +24,8 @@ function EditRoom() {
       try {
 
         if (!user?.token) {
-          toast.error("No token found");
+          // toast.error("No token found");
+          logout();
           return;
         }
 
@@ -67,7 +68,8 @@ function EditRoom() {
     try {
 
       if (!user?.token) {
-        toast.error("No token found");
+        // toast.error("No token found");
+        logout();
         return;
       }
 

@@ -9,7 +9,7 @@ import { AuthContext } from "../context/AuthContext";
 // import styles from "./Events.module.css";
 
 function Events() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const router = useRouter();
   const [events, setEvents] = useState([]);
   const [calendarRange, setCalendarRange] = useState({ start: "", end: "" });
@@ -40,6 +40,7 @@ function Events() {
     async (start, end) => {
       if (!user?.token) {
         // console.error("No token found! Make sure the user is logged in.");
+        logout();
         return;
       }
       setErrorMessage(null);

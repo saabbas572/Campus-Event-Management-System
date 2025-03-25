@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function EditEvent() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const router = useRouter();
   const { id } = router.query; // Get event ID from URL
   const [loading, setLoading] = useState(false);
@@ -30,7 +30,8 @@ function EditEvent() {
       setFetching(true);
       try {
         if (!user?.token) {
-          setErrorMessage("No token found.");
+          // setErrorMessage("No token found.");
+          logout();
           return;
         }
 
@@ -113,6 +114,7 @@ function EditEvent() {
     try {
       if (!user?.token) {
         // throw new Error("No token found");
+        logout();
         return;
       }
 

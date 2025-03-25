@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 function Events() {
-  const { user } = useContext(AuthContext);
+  const { user,logout } = useContext(AuthContext);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedEvent, setSelectedEvent] = useState(null); // State for selected event
@@ -27,7 +27,8 @@ function Events() {
         // const token = parsedUser?.user?.token;
 
         if (!user?.token) {
-          setErrorMessage("No token found.");
+          // setErrorMessage("No token found.");
+          logout();
           return;
         }
 
@@ -69,7 +70,8 @@ function Events() {
       setErrorMessage(null);
 
       if (!user?.token) {
-        setErrorMessage("No token found.");
+        // setErrorMessage("No token found.");
+        logout();
         return null;
       }
 
@@ -132,7 +134,8 @@ function Events() {
     setErrorMessage(null);
     try {
       if (!user?.token) {
-        setErrorMessage("No token found. Please login first.");
+        // setErrorMessage("No token found. Please login first.");
+        logout();
         return;
       }
 
@@ -284,7 +287,7 @@ function Events() {
                         // If event is past, show feedback option
                         <button
                           onClick={() => handleViewFeedback(event._id)}
-                          className="px-2 py-1 bg-purple-500 text-white rounded hover:bg-purple-700"
+                          className="px-2 py-1 bg-purple-500 text-sm text-white rounded hover:bg-purple-700"
                         >
                           View Feedback
                         </button>
