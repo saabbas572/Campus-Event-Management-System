@@ -326,8 +326,8 @@ function Events() {
             <div className="flex w-full justify-between items-center">
               {selectedEvent.registeredAt ? (
                 <p className="text-green-600 mt-2">
-                  ✅ Registered on {new Date(registeredAt).toLocaleString()}
-                </p>
+                ✅ Registered on {selectedEvent.registeredAt ? new Date(selectedEvent.registeredAt).toLocaleString() : "N/A"}
+              </p>
               ) : (
                 <button
                   onClick={handleRegister}
